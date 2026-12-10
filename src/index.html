@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LENDS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<!--START OF BODY-->
+<body>
+    <main id="log-in">
+        <h1 class="form-title">Log In</h1>
+        <form method="post" action="">
+            <div class="input-field">
+                <i data-lucide="mail"></i>
+                <input type="email" name="email" id="email" placeholder="Email" required>
+                <label for="email">Email</label>
+            </div>
+
+            <div class="input-field">
+                <i data-lucide="lock"></i>
+                <input type="password" name="password" id="password" placeholder="Password" required>
+                <label for="password">Password</label>
+            </div>
+
+            <div class="input-button">
+                <button type="submit" class="button" id="submit-button">Log In</button>
+            </div>
+        </form>
+
+        <p class="form-footer"><a href="register.html">Don't have an account? Register here</a></p>
+    </main>
+
+    <!--for icons-->
+    <script src="https://unpkg.com/lucide@0.469.0"></script>
+    <script>lucide.createIcons();</script>
+</body>
+<!--END OF BODY-->
+
+</html>
