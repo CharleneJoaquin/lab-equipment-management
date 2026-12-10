@@ -1,0 +1,79 @@
+.log-in-register-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 24px;
+    background: var(--maroon);
+}
+
+.log-in-register-card {
+    width: 100%;
+    max-width: 400px;
+    padding: 18px;
+    background: var(--card-bg);
+    border-radius: var(--rounding-medium);
+}
+
+.form-title {
+    margin-bottom: 16px;
+    font-size: 20px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.form-footer {
+    margin-top: 14px;
+    font-size: 12px;
+    text-align: center;
+}
+
+.form-footer a {
+    color: var(--blue);
+    text-decoration: none;
+}
+
+.form-footer a:hover {
+    text-decoration: underline;
+}
+
+.input-field {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas: ".    label" "icon input";
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 4px;
+    margin-bottom: 12px;
+}
+
+/*swaps the lucid <i> for <svg>*/
+.input-field > i, .input-field > svg {
+    grid-area: icon;
+}
+
+.input-field input {
+    grid-area: input;
+    min-width: 0;
+    height: 32px;
+    padding: 0px 8px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--rounding-small);
+}
+
+.field-label {
+    grid-area: label;
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.input-button {
+    display: flex;
+    justify-content: center;
+}

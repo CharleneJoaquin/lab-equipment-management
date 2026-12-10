@@ -1,0 +1,74 @@
+/*import of roboto font*/
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+
+:root {
+    /*variables for commonly reused values*/
+    --maroon: #7a0000;
+    --maroon-active: #e5caca;
+    --maroon-hover: #f6eeee;
+    --page-bg: #eeeeee;
+    --card-bg: #ffffff;
+    --text: #1a1a1a;
+    --text-muted: #555555;
+    --border: #8a8a8a;
+
+    --blue: #1800ad;
+    --blue-muted: #c8e3ff;
+    --green: #0b7a0b;
+    --green-muted: #dbffc8;
+    --red: #c80000;
+    --red-muted: #e4cccc;
+    --yellow: #9d8f51;
+    --yellow-muted: #fff5c8;
+
+    --rounding-small: 6px;
+    --rounding-medium: 12px;
+    --rounding-large: 24px;
+
+    --sidebar-width: 246px;
+    --sidebar-width-collapsed: 72px;
+    --topbar-height: 64px;
+
+    --font: 'Roboto', 'Segoe UI', Arial, sans-serif;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--text);
+}
+
+h1, h2, h3, p {
+    margin: 0;
+}
+
+button, input, select, textarea {
+    font: inherit;
+    color: inherit;
+}
+
+/*buttons*/
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0px 22px;
+    background: var(--maroon);
+    color: var(--card-bg);
+    border: 1px solid var(--maroon);
+    border-radius: var(--rounding-small);
+    font-size: 14px;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+/**/
