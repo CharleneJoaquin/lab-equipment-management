@@ -38,7 +38,8 @@ if(isset($_POST['signUp'])){
         }
     }
     else{
-        echo "Email Address Already Exists !";
+        header("Location: register.html?error=already_exists");
+        exit;
     }
 
 }
@@ -91,6 +92,7 @@ if(isset($_POST['signIn'])){
        exit();
    }
 
-echo "Invalid email or password.";
+header("Location: index.html?error=invalid");
+exit;
 }
 ?>
