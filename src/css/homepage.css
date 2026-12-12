@@ -123,6 +123,10 @@ body {
     gap: 8px;
     cursor: pointer;
 }
+
+.menu-button span {
+    margin-left: auto;
+}
  
 .sidebar {
     width: 160px;
