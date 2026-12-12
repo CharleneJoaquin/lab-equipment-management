@@ -1,11 +1,8 @@
-/* homepage only styles
-   colors and variables come from style.css */
- 
+
 body {
     background: var(--page-bg);
 }
  
-/* top bar */
 .topbar {
     height: var(--topbar-height);
     background: var(--maroon);
@@ -17,8 +14,7 @@ body {
     font-size: 14px;
 }
  
-/* sidebar + main sit side by side
-   when you add the sidebar it will go on the left */
+
 .layout {
     display: flex;
 }
@@ -33,7 +29,7 @@ body {
     font-size: 14px;
 }
  
-/* welcome row */
+
 .page-head {
     display: flex;
     justify-content: space-between;
@@ -46,7 +42,7 @@ body {
     font-size: 22px;
 }
  
-/* number boxes */
+
 .stats {
     display: flex;
     gap: 16px;
@@ -72,7 +68,7 @@ body {
     font-size: 14px;
 }
  
-/* section titles */
+
 .section-head {
     display: flex;
     justify-content: space-between;
@@ -89,7 +85,6 @@ body {
     font-size: 14px;
 }
  
-/* equipment cards */
 .equipment-list {
     display: flex;
     gap: 16px;
