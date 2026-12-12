@@ -1,0 +1,114 @@
+
+body {
+    background: var(--page-bg);
+}
+ 
+.topbar {
+    height: var(--topbar-height);
+    background: var(--maroon);
+    color: white;
+    padding: 0 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+}
+ 
+
+.layout {
+    display: flex;
+}
+ 
+.regular-user-homepage {
+    flex: 1;
+    padding: 24px 32px;
+}
+ 
+.muted {
+    color: var(--text-muted);
+    font-size: 14px;
+}
+ 
+
+.page-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+ 
+.page-head h2 {
+    color: var(--maroon);
+    font-size: 22px;
+}
+ 
+
+.stats {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 32px;
+}
+ 
+.stat {
+    flex: 1;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--rounding-medium);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+}
+ 
+.stat strong {
+    font-size: 28px;
+}
+ 
+.stat span {
+    color: var(--text-muted);
+    font-size: 14px;
+}
+ 
+
+.section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 12px;
+}
+ 
+.section-head h3 {
+    color: var(--maroon);
+}
+ 
+.section-head a {
+    color: var(--maroon);
+    font-size: 14px;
+}
+ 
+.equipment-list {
+    display: flex;
+    gap: 16px;
+}
+ 
+.item {
+    flex: 1;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--rounding-medium);
+    padding: 16px;
+}
+ 
+.item h4 {
+    margin: 0 0 4px 0;
+    font-size: 18px;
+}
+ 
+.item p {
+    margin: 0 0 8px 0;
+}
+ 
+.item .button {
+    width: 100%;
+    margin-top: 8px;
+}
+ 
