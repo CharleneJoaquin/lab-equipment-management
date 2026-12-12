@@ -23,6 +23,7 @@ body {
 .reg-user-homepage {
     flex: 1;
     padding: 24px 32px;
+    min-width: 0;
 }
  
 .muted {
