@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LENDS - Home</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/admin-homepage.css">
+</head>
+ 
+<body class="admin-screen">
+    <!--this is for the retractable sidebar-->
+    <input type="checkbox" id="menu-toggle">
+    
+    <!-- top bar -->
+    <header class="topbar">
+        <label for ="menu-toggle" class ="menu-button">
+            &#9776; Dashboard
+        </label>
+        <!--update to drop down-->
+        <span>admin name</span>
+
+    </header>
+ 
+    <div class="layout">
+        <!-- sidebar -->
+        <aside class="sidebar">
+            <a href="homepage.html" class="active">Home</a>
+            <a href="catalog.html">Equipment Catalog</a>
+            <a href="#">Requests</a>
+            <a href="#">User Profiles</a>
+        </aside>
+
+        <main class="reg-user-homepage">
+ 
+
+            <div class="page-head">
+                <div>
+                    <h2>Overview</h2>
+                    <p class="muted">you have 2 pending approvals</p>
+                </div>
+            </div>
+ 
+        
+            <section class="stats">
+                <div class="stat">
+                    <strong>1</strong>
+                    <span>Active</span>
+                </div>
+                <div class="stat">
+                    <strong>2</strong>
+                    <span>Pending</span>
+                </div>
+                <div class="stat">
+                    <strong>3</strong>
+                    <span>Overdue</span>
+                </div>
+                <div class="stat">
+                    <strong>0</strong>
+                    <span>Under Maintenance</span>
+                </div>
+            </section>
+ 
+            <!-- recent requests dito -->
+            <section>
+                <div class="section-head">
+                  <h3>Recent Requests</h3>
+                  <a href="#">see all</a>
+                </div>
+              
+                <table class="requests-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Requester</th>
+                      <th>Equipment</th>
+                      <th>Qty</th>
+                      <th>Date</th>
+                      <th>Time</th>
+                      <th>Purpose</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>###</td>
+                      <td>Juan Dela Cruz</td>
+                      <td>sample</td>
+                      <td>5</td>
+                      <td>Dec 7</td>
+                      <td>9:00–10:30</td>
+                      <td>yoyo</td>
+                      <td><span class="status pending">Pending</span></td>
+                      <td>
+                        <a href="#" class="button-approve">Approve</a>
+                        <a href="#" class="button-reject">Reject</a>
+                      </td>
+                    </tr>
+                    <tr>
+                    <td>###</td>
+                    <td>Juan Dela Cruz</td>
+                    <td>sample</td>
+                    <td>5</td>
+                    <td>Dec 7</td>
+                    <td>9:00–10:30</td>
+                    <td>yoyo</td>
+                      <td><span class="status approved">Approved</span></td>
+                      <td>
+                        <a href="#" class="button-checkout">Check Out</a>
+                        <a href="#" class="button-cancel">Cancel</a>
+                      </td>
+                    </tr>
+                    <tr>
+                    <td>###</td>
+                    <td>Juan Dela Cruz</td>
+                    <td>sample</td>
+                    <td>5</td>
+                    <td>Dec 7</td>
+                    <td>9:00–10:30</td>
+                    <td>yoyo</td>
+                      <td><span class="status rejected">Rejected</span></td>
+                      <td>—</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </section>
+ 
+        </main>
+    </div>
+ 
+</body>
+</html>
+ 
