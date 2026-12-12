@@ -94,4 +94,44 @@
 .request-list .button {
     width: 100%;
 }
+
+#menu-toggle {
+    display: none;
+}
  
+.menu-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+ 
+.sidebar {
+    width: 160px;
+    flex-shrink: 0;
+    background: var(--card-bg);
+    border-right: 1px solid var(--border);
+    padding: 12px 0;
+    display: flex;
+    flex-direction: column;
+}
+ 
+.sidebar a {
+    padding: 8px 16px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 14px;
+}
+ 
+.sidebar a:hover {
+    background: var(--maroon-hover);
+}
+ 
+.sidebar a.active {
+    background: var(--maroon-active);
+    color: var(--maroon);
+}
+ 
+#menu-toggle:checked ~ .layout .sidebar {
+    display: none;
+}
