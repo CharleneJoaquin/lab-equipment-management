@@ -10,17 +10,24 @@
 </head>
  
 <body class="regular-user-screen">
- 
+    <input type="checkbox" id="menu-toggle">
     
     <header class="topbar">
-        <span>Dashboard</span>
+        <label for ="menu-toggle" class ="menu-button">
+            &#9776; Dashboard
+        </label>
+        <!--update to drop down-->
         <span>student name</span>
     </header>
  
     <div class="layout">
- 
-        <!-- sidebar to be updated-->
- 
+        <!-- sidebar -->
+        <aside class="sidebar">
+            <a href="homepage.html">Home</a>
+            <a href="catalog.html"class="active">Equipment Catalog</a>
+            <a href="#">My Requests</a>
+        </aside>
+        
         <main class="regular-user-homepage">
  
             <h2 class="page-title">Equipment Catalog</h2>

@@ -8,19 +8,29 @@
     <link rel="stylesheet" href="css/homepage.css">
 </head>
  
-<body class="regular-user-screen">
- 
+<body class="reg-user-screen">
+    <!--this is for the retractable sidebar-->
+    <input type="checkbox" id="menu-toggle">
+    
     <!-- top bar -->
     <header class="topbar">
-        <span>Dashboard</span>
+        <label for ="menu-toggle" class ="menu-button">
+            &#9776; Dashboard
+        </label>
+        <!--update to drop down-->
         <span>student name</span>
+
     </header>
  
     <div class="layout">
- 
-        <!-- to be updated sidebar -->
- 
-        <main class="regular-user-homepage">
+        <!-- sidebar -->
+        <aside class="sidebar">
+            <a href="homepage.html" class="active">Home</a>
+            <a href="catalog.html">Equipment Catalog</a>
+            <a href="#">My Requests</a>
+        </aside>
+
+        <main class="reg-user-homepage">
  
 
             <div class="page-head">
