@@ -1,3 +1,15 @@
+<? session_start();
+if (isset($_SESSION["email"]) && isset($_SESSION["role"])) {
+    if ($_SESSION["role"] === "admin") {
+        header("Location: /admin/homepage.php");
+        exit();
+    } else if ($_SESSION["role"] === "regular") {
+        header("Location: /user/homepage.php");
+        exit();
+    }
+}
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
