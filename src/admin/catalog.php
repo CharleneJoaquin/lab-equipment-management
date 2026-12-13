@@ -62,7 +62,8 @@
                     <h2>Equipment Catalog</h2>
                     <p class="muted">Manage the lab equipment.</p>
                 </div>
-                <a href="#" class="button">+ Add equipment</a>
+                <!-- Add Equipment Panel -->
+                <button type="button" class="button" id="add-equipment-toggle" aria-controls="add-equipment-panel" aria-expanded="false">+ Add equipment</button>
             </div>
  
             <!-- filters -->
@@ -103,6 +104,11 @@
                     <a href="#" class="button outline">Clear search</a>
                 </div>
             </form>
+
+            <section id="add-equipment-panel" hidden>
+                <h3>Add Equipment</h3>
+                <?php require __DIR__ . "/add_equipment.php"; ?>
+            </section>
  
             <!-- table -->
             <div class="table-box">
