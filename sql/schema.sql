@@ -24,7 +24,7 @@ CREATE TABLE item (
   item_id INT NOT NULL AUTO_INCREMENT,
   item_name VARCHAR(100) NOT NULL UNIQUE,
   category VARCHAR(100) NOT NULL,
-  location VARCHAR(100) NOT NULL,
+  location ENUM('Chemistry lab','KA basement') NOT NULL DEFAULT 'Chemistry lab',
   tracking_type ENUM('Count','Serialized') NOT NULL DEFAULT 'Count',
   total_quantity INT NOT NULL DEFAULT 0,
   under_maintenance_count INT NOT NULL DEFAULT 0,
