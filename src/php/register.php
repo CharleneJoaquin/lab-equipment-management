@@ -30,7 +30,7 @@ if(isset($_POST['signUp'])){
         }
         $insertQuery->bind_param("ssss", $first_name, $last_name, $email, $password);
         if($insertQuery->execute()==TRUE){
-            header("location: index.html");
+            header("location: ../index.html");
             exit();
         }
         else{
@@ -38,7 +38,7 @@ if(isset($_POST['signUp'])){
         }
     }
     else{
-        header("Location: register.html?error=already_exists");
+        header("Location: ../register.html?error=already_exists");
         exit;
     }
 
@@ -66,7 +66,7 @@ if(isset($_POST['signIn'])){
        session_start();
        $_SESSION["email"] = $email;
        $_SESSION["role"] = "regular";
-       header("Location: homepage.html");
+       header("Location: ../user/homepage.html");
        exit();
    }
 
@@ -88,11 +88,11 @@ if(isset($_POST['signIn'])){
        session_start();
        $_SESSION["email"] = $email;
        $_SESSION["role"] = "admin";
-       header("Location: homepage.html");
+       header("Location: ../admin/admin-homepage.html");
        exit();
    }
 
-header("Location: index.html?error=invalid");
+header("Location: ../index.html?error=invalid");
 exit;
 }
 ?>
