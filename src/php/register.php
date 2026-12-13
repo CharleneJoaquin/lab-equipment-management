@@ -2,45 +2,108 @@
 include 'connect.php';
 
 if(isset($_POST['signUp'])){
-    $first_name=$_POST['first_name'];
-    $last_name=$_POST['last_name'];
-    $email=$_POST['email'];
-    $password=$_POST['password'];
-    $password = password_hash($password, PASSWORD_DEFAULT);
+    $first_name = trim($_POST['first_name']);
+    $last_name = trim($_POST['last_name']);
+    $email = strtolower(trim($_POST['email']));
+    $password = $_POST['password'];
 
-    // Check if the email already exists in the regular_user table
-    $checkEmailUser= $conn->prepare("SELECT * From regular_user where email=?");
-    if ($checkEmailUser === false) {
+    if ($first_name === '' || $last_name === '' || $email === '' || $password === '') {
+        header("Location: ../register.php?error=invalid");
+        exit();
+    }
+
+    $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+
+    $findAdmin = $conn->prepare(
+        "SELECT admin_id FROM admin
+         WHERE LOWER(first_name) = LOWER(?)
+           AND LOWER(last_name) = LOWER(?)
+           AND LOWER(email) = LOWER(?)
+         LIMIT 1"
+    );
+    if ($findAdmin === false) {
         echo "Database error: " . $conn->error;
-        exit;
+        exit();
     }
-    $checkEmailUser->bind_param("s", $email);
-    if (!$checkEmailUser->execute()) {
-        echo "Database error: " . $checkEmailUser->error;
-        exit;
+
+    $findAdmin->bind_param("sss", $first_name, $last_name, $email);
+    if (!$findAdmin->execute()) {
+        echo "Database error: " . $findAdmin->error;
+        exit();
     }
-    $result1 = $checkEmailUser->get_result();
-    
-    if($result1->num_rows==0){
-        // Create a new user if the email does not exist in the regular_user table
-        $insertQuery= $conn->prepare("INSERT INTO regular_user (first_name, last_name, email, password) VALUES (?, ?, ?, ?)");
-        if ($insertQuery === false) {
+    $admin = $findAdmin->get_result()->fetch_assoc();
+
+    if ($admin) {
+        $checkEmailUser = $conn->prepare("SELECT email FROM regular_user WHERE email = ? LIMIT 1");
+        if ($checkEmailUser === false) {
             echo "Database error: " . $conn->error;
-            exit;
-        }
-        $insertQuery->bind_param("ssss", $first_name, $last_name, $email, $password);
-        if($insertQuery->execute()==TRUE){
-            header("location: ../index.php");
             exit();
         }
-        else{
-            echo "Error:" . $insertQuery->error;
+
+        $checkEmailUser->bind_param("s", $email);
+        if (!$checkEmailUser->execute()) {
+            echo "Database error: " . $checkEmailUser->error;
+            exit();
         }
+        if ($checkEmailUser->get_result()->num_rows > 0) {
+            header("Location: ../register.php?error=already_exists");
+            exit();
+        }
+
+        $updateAdmin = $conn->prepare("UPDATE admin SET password = ? WHERE admin_id = ?");
+        if ($updateAdmin === false) {
+            echo "Database error: " . $conn->error;
+            exit();
+        }
+
+        $updateAdmin->bind_param("si", $passwordHash, $admin['admin_id']);
+        if ($updateAdmin->execute()) {
+            header("Location: ../index.php?success=registered");
+            exit();
+        }
+
+        echo "Error:" . $updateAdmin->error;
+        exit();
     }
-    else{
+
+    $checkEmailUser = $conn->prepare("SELECT email FROM regular_user WHERE email = ? LIMIT 1");
+    $checkEmailAdmin = $conn->prepare("SELECT email FROM admin WHERE email = ? LIMIT 1");
+    if ($checkEmailUser === false || $checkEmailAdmin === false) {
+        echo "Database error: " . $conn->error;
+        exit();
+    }
+
+    $checkEmailUser->bind_param("s", $email);
+    $checkEmailAdmin->bind_param("s", $email);
+
+    if (!$checkEmailUser->execute() || !$checkEmailAdmin->execute()) {
+        echo "Database error: " . $conn->error;
+        exit();
+    }
+
+    $userExists = $checkEmailUser->get_result()->num_rows > 0;
+    $adminExists = $checkEmailAdmin->get_result()->num_rows > 0;
+
+    if ($userExists || $adminExists) {
         header("Location: ../register.php?error=already_exists");
-        exit;
+        exit();
     }
+
+    $insertQuery = $conn->prepare(
+        "INSERT INTO regular_user (first_name, last_name, email, password) VALUES (?, ?, ?, ?)"
+    );
+    if ($insertQuery === false) {
+        echo "Database error: " . $conn->error;
+        exit();
+    }
+
+    $insertQuery->bind_param("ssss", $first_name, $last_name, $email, $passwordHash);
+    if ($insertQuery->execute()) {
+        header("Location: ../index.php?success=registered");
+        exit();
+    }
+
+    echo "Error:" . $insertQuery->error;
 
 }
 
