@@ -30,6 +30,12 @@
     text-align: center;
 }
 
+.form-success {
+    margin-bottom: 12px;
+    color: var(--green);
+    text-align: center;
+}
+
 .form-footer {
     margin-top: 14px;
     font-size: 12px;
