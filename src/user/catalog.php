@@ -28,7 +28,7 @@
                 <i data-lucide="chevron-down" class="user-menu-caret"></i>
             </button>
             <div class="user-menu-list" id="user-menu-list" hidden>
-                <a href="profile.html"><i data-lucide="user"></i>My Profile</a>
+                <a href="profile.php"><i data-lucide="user"></i>My Profile</a>
                 <a href="../php/logout.php"><i data-lucide="log-out"></i>Log out</a>
             </div>
         </div>
@@ -37,15 +37,15 @@
     <div class="layout">
         <!-- sidebar -->
         <nav class="sidebar">
-            <a href="homepage.html">
+            <a href="homepage.php">
                 <i data-lucide="house"></i>
                 <span class="sidebar-label">Home</span>
             </a>
-            <a href="catalog.html" class="active">
+            <a href="catalog.php" class="active">
                 <i data-lucide="package"></i>
                 <span class="sidebar-label">Equipment Catalog</span>
             </a>
-            <a href="request.html">
+            <a href="request.php">
                 <i data-lucide="clipboard-list"></i>
                 <span class="sidebar-label">My Requests</span>
             </a>

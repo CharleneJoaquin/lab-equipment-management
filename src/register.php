@@ -43,7 +43,7 @@
             </div>
         </form>
 
-        <p class="form-footer"><a href="index.html">Already have an account? Log in here</a></p>
+        <p class="form-footer"><a href="index.php">Already have an account? Log in here</a></p>
     </main>
 
     <!--for icons-->

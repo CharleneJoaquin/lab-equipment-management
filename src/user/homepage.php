@@ -28,7 +28,7 @@
                 <i data-lucide="chevron-down" class="user-menu-caret"></i>
             </button>
             <div class="user-menu-list" id="user-menu-list" hidden>
-                <a href="profile.html"><i data-lucide="user"></i>My Profile</a>
+                <a href="profile.php"><i data-lucide="user"></i>My Profile</a>
                 <a href="../php/logout.php"><i data-lucide="log-out"></i>Log out</a>
             </div>
         </div>
@@ -37,15 +37,15 @@
     <div class="layout">
         <!-- sidebar -->
         <nav class="sidebar">
-            <a href="homepage.html" class="active">
+            <a href="homepage.php" class="active">
                 <i data-lucide="house"></i>
                 <span class="sidebar-label">Home</span>
             </a>
-            <a href="catalog.html">
+            <a href="catalog.php">
                 <i data-lucide="package"></i>
                 <span class="sidebar-label">Equipment Catalog</span>
             </a>
-            <a href="request.html">
+            <a href="request.php">
                 <i data-lucide="clipboard-list"></i>
                 <span class="sidebar-label">My Requests</span>
             </a>
@@ -58,7 +58,7 @@
                     <h2>Welcome back!</h2>
                     <p class="muted">Here is what's going on with your requests.</p>
                 </div>
-                <a href="request.html" class="button">+ New request</a>
+                <a href="request.php" class="button">+ New request</a>
             </div>
 
             <section class="stats">
@@ -84,7 +84,7 @@
             <section>
                 <div class="section-head">
                     <h3>Browse equipment</h3>
-                    <a href="catalog.html">see all</a>
+                    <a href="catalog.php">see all</a>
                 </div>
  
                 <div class="equipment-list">
@@ -92,25 +92,25 @@
                         <h4>sample</h4>
                         <p class="muted">category, location</p>
                         <p>1 available</p>
-                        <a href="request.html" class="button">Request</a>
+                        <a href="request.php" class="button">Request</a>
                     </div>
                     <div class="item">
                         <h4>sample</h4>
                         <p class="muted">category, location</p>
                         <p>1 available</p>
-                        <a href="request.html" class="button">Request</a>
+                        <a href="request.php" class="button">Request</a>
                     </div>
                     <div class="item">
                         <h4>sample</h4>
                         <p class="muted">category, location</p>
                         <p>1 available</p>
-                        <a href="request.html" class="button">Request</a>
+                        <a href="request.php" class="button">Request</a>
                     </div>
                     <div class="item">
                         <h4>sample</h4>
                         <p class="muted">category, location</p>
                         <p>1 available</p>
-                        <a href="request.html" class="button">Request</a>
+                        <a href="request.php" class="button">Request</a>
                     </div>
                 </div>
             </section>
