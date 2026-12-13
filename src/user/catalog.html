@@ -5,19 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LENDS - Equipment Catalog</title>
     <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="../css/catalog.css">
-    <link rel="stylesheet" href="../css/homepage.css">
+    <link rel="stylesheet" href="../css/user.css">
+    <link rel="stylesheet" href="../css/layout.css">
 </head>
  
 <body class="reg-user-screen">
     <input type="checkbox" id="menu-toggle">
     
     <header class="topbar">
-        <label for ="menu-toggle" class ="menu-button">
+        <label for="menu-toggle" class="menu-button">
             &#9776; Dashboard
         </label>
-        <!--update to drop down-->
-        <span>student name</span>
+        <div class="user-area">
+            <!--update to drop down-->
+            <span>student name</span>
+            <a href="../php/logout.php" class="button">Logout</a>
+        </div>
     </header>
  
     <div class="layout">
@@ -28,7 +31,7 @@
             <a href="request.html">My Requests</a>
         </aside>
         
-        <main class="reg-user-homepage">
+        <main class="user-page">
  
             <h2 class="page-title">Equipment Catalog</h2>
             <p class="muted">Browse items you want to request.</p>

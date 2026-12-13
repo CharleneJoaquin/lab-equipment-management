@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> LENDS - Admin Equipment Catalog</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/admin.css">
+</head>
+ 
+<body class="admin-screen">
+    <input type="checkbox" id="menu-toggle">
+ 
+    <!-- top bar -->
+    <header class="topbar">
+        <label for="menu-toggle" class="menu-button">
+            &#9776; Dashboard
+        </label>
+        <div class="user-area">
+            <span>Admin</span>
+            <a href="../logout.php" class="button">Logout</a>
+        </div>
+    </header>
+ 
+    <div class="layout">
+        <!-- sidebar -->
+        <aside class="sidebar">
+            <a href="homepage.html">Home</a>
+            <a href="catalog.html" class="active">Equipment Catalog</a>
+            <a href="request.html">Requests</a>
+            <a href="profiles.html">User Profiles</a>
+        </aside>
+ 
+        <main class="user-page">
+ 
+            <div class="page-head">
+                <div>
+                    <h2>Equipment Catalog</h2>
+                    <p class="muted">Manage the lab equipment.</p>
+                </div>
+                <a href="#" class="button">+ Add equipment</a>
+            </div>
+ 
+            <!-- filters -->
+            <form class="filters">
+                <div>
+                    <label for="id">ID</label>
+                    <input type="text" id="id">
+                </div>
+                <div>
+                    <label for="name">Equipment</label>
+                    <input type="text" id="name">
+                </div>
+                <div>
+                    <label for="location">Location</label>
+                    <input type="text" id="location">
+                </div>
+                <div>
+                    <label for="category">Category</label>
+                    <select id="category">
+                        <option>All</option>
+                        <option>Glassware</option>
+                        <option>Electronics</option>
+                        <option>Instruments</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="status">Status</label>
+                    <select id="status">
+                        <option>All</option>
+                        <option>Available</option>
+                        <option>All borrowed</option>
+                        <option>Maintenance</option>
+                        <option>Unavailable</option>
+                    </select>
+                </div>
+                <div class="filter-buttons">
+                    <a href="#" class="button">Search</a>
+                    <a href="#" class="button outline">Clear search</a>
+                </div>
+            </form>
+ 
+            <!-- table -->
+            <div class="table-box">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Equipment</th>
+                            <th>Location</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th>Total</th>
+                            <th>Available</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>E-001</td>
+                            <td>sample item 1</td>
+                            <td>Chem Lab 1</td>
+                            <td>Glassware</td>
+                            <td><span class="status available">Available</span></td>
+                            <td>10</td>
+                            <td>7</td>
+                            <td>
+                                <div class="actions">
+                                    <a href="#" class="button outline small">Edit</a>
+                                    <a href="#" class="button outline small">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>E-002</td>
+                            <td>sample item 2</td>
+                            <td>Physics Lab</td>
+                            <td>Electronics</td>
+                            <td><span class="status borrowed">All borrowed</span></td>
+                            <td>4</td>
+                            <td>0</td>
+                            <td>
+                                <div class="actions">
+                                    <a href="#" class="button outline small">Edit</a>
+                                    <a href="#" class="button outline small">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>E-003</td>
+                            <td>sample item 3</td>
+                            <td>Chem Lab 2</td>
+                            <td>Glassware</td>
+                            <td><span class="status maintenance">Maintenance</span></td>
+                            <td>2</td>
+                            <td>0</td>
+                            <td>
+                                <div class="actions">
+                                    <a href="#" class="button outline small">Edit</a>
+                                    <a href="#" class="button outline small">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>E-004</td>
+                            <td>sample item 4</td>
+                            <td>Bio Lab</td>
+                            <td>Instruments</td>
+                            <td><span class="status available">Available</span></td>
+                            <td>6</td>
+                            <td>5</td>
+                            <td>
+                                <div class="actions">
+                                    <a href="#" class="button outline small">Edit</a>
+                                    <a href="#" class="button outline small">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>E-005</td>
+                            <td>sample item 5</td>
+                            <td>Physics Lab</td>
+                            <td>Electronics</td>
+                            <td><span class="status unavailable">Unavailable</span></td>
+                            <td>1</td>
+                            <td>0</td>
+                            <td>
+                                <div class="actions">
+                                    <a href="#" class="button outline small">Edit</a>
+                                    <a href="#" class="button outline small">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+ 
+        </main>
+    </div>
+ 
+</body>
+</html>
+ 

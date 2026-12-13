@@ -3,35 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LENDS - Home</title>
+    <title>LENDS - Admin</title>
     <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="../css/admin-homepage.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/admin.css">
 </head>
  
 <body class="admin-screen">
-    <!--this is for the retractable sidebar-->
+    <!-- retractable sidebar-->
     <input type="checkbox" id="menu-toggle">
     
-    <!-- top bar -->
-    <header class="topbar">
-        <label for ="menu-toggle" class ="menu-button">
+   <header class="topbar">
+        <label for="menu-toggle" class="menu-button">
             &#9776; Dashboard
         </label>
-        <!--update to drop down-->
-        <span>admin name</span>
-
+        <div class="user-area">
+            <!--update to drop down-->
+            <span>Admin</span>
+            <a href="../php/logout.php" class="button">Logout</a>
+        </div>
     </header>
  
     <div class="layout">
         <!-- sidebar -->
         <aside class="sidebar">
-            <a href="admin-homepage.html" class="active">Home</a>
-            <a href="admin-catalog.html">Equipment Catalog</a>
-            <a href="#">Requests</a>
-            <a href="#">User Profiles</a>
+            <a href="homepage.html" class="active">Home</a>
+            <a href="catalog.html">Equipment Catalog</a>
+            <a href="request.html">Requests</a>
+            <a href="profiles.html">User Profiles</a>
         </aside>
 
-        <main class="reg-user-homepage">
+        <main class="user-page">
  
 
             <div class="page-head">
@@ -61,7 +63,7 @@
                 </div>
             </section>
  
-            <!-- recent requests dito -->
+            <!-- recent requests -->
             <section>
                 <div class="section-head">
                   <h3>Recent Requests</h3>
