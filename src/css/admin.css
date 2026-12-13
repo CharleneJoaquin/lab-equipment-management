@@ -182,3 +182,8 @@
 .status.overdue   { background: var(--red-muted);    color: var(--red); }
 .status.completed { background: #eeeeee;             color: var(--text-muted); }
  
+ 
+/* user account statuses */
+.status.user-active { background: var(--green-muted); color: var(--green); }
+.status.suspended   { background: var(--red-muted);   color: var(--red); }
+
