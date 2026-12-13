@@ -31,7 +31,7 @@
             </div>
         </form>
 
-        <p class="form-footer"><a href="register.html">Don't have an account? Register here</a></p>
+        <p class="form-footer"><a href="register.php">Don't have an account? Register here</a></p>
     </main>
 
     <!--for icons-->

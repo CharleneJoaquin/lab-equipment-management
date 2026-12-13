@@ -28,9 +28,9 @@
     <div class="layout">
         <!-- sidebar -->
         <aside class="sidebar">
-            <a href="homepage.html" class="active">Home</a>
-            <a href="catalog.html">Equipment Catalog</a>
-            <a href="request.html">My Requests</a>
+            <a href="homepage.php" class="active">Home</a>
+            <a href="catalog.php">Equipment Catalog</a>
+            <a href="request.php">My Requests</a>
         </aside>
 
         <main class="user-page">
