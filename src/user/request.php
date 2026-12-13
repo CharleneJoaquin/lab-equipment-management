@@ -7,31 +7,49 @@
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/user.css">
     <link rel="stylesheet" href="../css/layout.css">
+    <script src="../js/layout.js"></script>
 </head>
  
-<body class="reg-user-screen">
-    <!-- retractable sidebar-->
-    <input type="checkbox" id="menu-toggle">
- 
+<body>
     <!-- top bar -->
     <header class="topbar">
-        <label for="menu-toggle" class="menu-button">
-            &#9776; Dashboard
-        </label>
-        <div class="user-area">
-            <!--update to drop down-->
-            <span>student name</span>
-            <a href="../php/logout.php" class="button">Logout</a>
+        <div class="topbar-left">
+            <button type="button" class="menu-button" id="sidebar-toggle">
+                <i data-lucide="menu"></i>
+            </button>
+            <span class="brand">LENDS</span>
+        </div>
+
+        <!-- user dropdown -->
+        <div class="user-menu">
+            <button type="button" class="user-menu-button" id="user-menu-button">
+                <i data-lucide="circle-user-round" class="user-menu-avatar"></i>
+                <span>student name</span>
+                <i data-lucide="chevron-down" class="user-menu-caret"></i>
+            </button>
+            <div class="user-menu-list" id="user-menu-list" hidden>
+                <a href="profile.html"><i data-lucide="user"></i>My Profile</a>
+                <a href="../php/logout.php"><i data-lucide="log-out"></i>Log out</a>
+            </div>
         </div>
     </header>
  
     <div class="layout">
         <!-- sidebar -->
-        <aside class="sidebar">
-            <a href="homepage.php">Home</a>
-            <a href="catalog.php">Equipment Catalog</a>
-            <a href="request.php" class="active">My Requests</a>
-        </aside>
+        <nav class="sidebar">
+            <a href="homepage.html">
+                <i data-lucide="house"></i>
+                <span class="sidebar-label">Home</span>
+            </a>
+            <a href="catalog.html">
+                <i data-lucide="package"></i>
+                <span class="sidebar-label">Equipment Catalog</span>
+            </a>
+            <a href="request.html" class="active">
+                <i data-lucide="clipboard-list"></i>
+                <span class="sidebar-label">My Requests</span>
+            </a>
+        </nav>
  
         <main class="user-page">
  
@@ -94,7 +112,9 @@
  
         </main>
     </div>
- 
+
+    <!--for icons-->
+    <script src="https://unpkg.com/lucide@0.469.0"></script>
 </body>
 </html>
  
