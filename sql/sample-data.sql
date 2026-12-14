@@ -1,7 +1,8 @@
 USE lendsDB;
 
 INSERT INTO admin (admin_id, first_name, last_name, email, password) VALUES
-('Shalom', 'Asa', 'shalomasa9@up.edu.ph');
+(1, 'Shalom', 'Asa', 'shalomasa9@up.edu.ph', NULL),
+(2, 'Rafael', 'Asa', 'rlmamaba@up.edu.ph', NULL);
 
 INSERT INTO regular_user (user_id, first_name, last_name, email, password, account_status) VALUES
 -- (1, 'Maria', 'Dela Cruz', 'mjdelacruz@up.edu.ph', 'user123', 'Active'),
