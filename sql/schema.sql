@@ -1,5 +1,6 @@
-CREATE DATABASE IF NOT EXISTS lends;
-USE lends;
+DROP DATABASE IF EXISTS lendsDB;
+CREATE DATABASE IF NOT EXISTS lendsDB;
+USE lendsDB;
 
 CREATE TABLE regular_user (
   user_id INT NOT NULL AUTO_INCREMENT,
@@ -16,7 +17,7 @@ CREATE TABLE admin (
   first_name VARCHAR(100) NOT NULL,
   last_name VARCHAR(100) NOT NULL,
   email VARCHAR(100) NOT NULL UNIQUE,
-  password VARCHAR(255) NOT NULL,
+  password VARCHAR(255),
   PRIMARY KEY (admin_id)
 );
 

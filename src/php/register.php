@@ -7,6 +7,7 @@ if(isset($_POST['signUp'])){
     $email = strtolower(trim($_POST['email']));
     $password = $_POST['password'];
 
+    // Check if any of the required fields are empty
     if ($first_name === '' || $last_name === '' || $email === '' || $password === '') {
         header("Location: ../register.php?error=invalid");
         exit();
@@ -14,6 +15,7 @@ if(isset($_POST['signUp'])){
 
     $passwordHash = password_hash($password, PASSWORD_DEFAULT);
 
+    // Check if the user is an admin
     $findAdmin = $conn->prepare(
         "SELECT admin_id FROM admin
          WHERE LOWER(first_name) = LOWER(?)
@@ -66,6 +68,7 @@ if(isset($_POST['signUp'])){
         exit();
     }
 
+    // Check if the email already exists in either the regular_user or admin tables
     $checkEmailUser = $conn->prepare("SELECT email FROM regular_user WHERE email = ? LIMIT 1");
     $checkEmailAdmin = $conn->prepare("SELECT email FROM admin WHERE email = ? LIMIT 1");
     if ($checkEmailUser === false || $checkEmailAdmin === false) {
@@ -75,13 +78,16 @@ if(isset($_POST['signUp'])){
 
     $checkEmailUser->bind_param("s", $email);
     $checkEmailAdmin->bind_param("s", $email);
-
-    if (!$checkEmailUser->execute() || !$checkEmailAdmin->execute()) {
-        echo "Database error: " . $conn->error;
-        exit();
+    
+    // Check user email existence
+    if (!$checkEmailUser->execute()) {
+    exit("User email check failed: " . $checkEmailUser->error);
     }
-
     $userExists = $checkEmailUser->get_result()->num_rows > 0;
+
+    if (!$checkEmailAdmin->execute()) {
+        exit("Admin email check failed: " . $checkEmailAdmin->error);
+    }
     $adminExists = $checkEmailAdmin->get_result()->num_rows > 0;
 
     if ($userExists || $adminExists) {
@@ -151,7 +157,7 @@ if(isset($_POST['signIn'])){
        session_start();
        $_SESSION["email"] = $email;
        $_SESSION["role"] = "admin";
-       header("Location: ../admin/admin-homepage.php");
+       header("Location: ../admin/homepage.php");
        exit();
    }
 

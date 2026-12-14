@@ -1,13 +1,13 @@
-USE lends;
+USE lendsDB;
 
 INSERT INTO admin (admin_id, first_name, last_name, email, password) VALUES
-(1, 'Sample', 'Admin', 'admin@up.edu.ph', 'admin123');
+('Shalom', 'Asa', 'shalomasa9@up.edu.ph');
 
 INSERT INTO regular_user (user_id, first_name, last_name, email, password, account_status) VALUES
-(1, 'Maria', 'Dela Cruz', 'mjdelacruz@up.edu.ph', 'user123', 'Active'),
-(2, 'Juan', 'Dela Cruz', 'jpdelacruz@up.edu.ph', 'user123', 'Active'),
-(3, 'Jane', 'Doe', 'jsdoe@up.edu.ph', 'user123', 'Active'),
-(4, 'John', 'Doe', 'jsdoe1@up.edu.ph', 'user123', 'Active');
+-- (1, 'Maria', 'Dela Cruz', 'mjdelacruz@up.edu.ph', 'user123', 'Active'),
+-- (2, 'Juan', 'Dela Cruz', 'jpdelacruz@up.edu.ph', 'user123', 'Active'),
+-- (3, 'Jane', 'Doe', 'jsdoe@up.edu.ph', 'user123', 'Active'),
+-- (4, 'John', 'Doe', 'jsdoe1@up.edu.ph', 'user123', 'Active');
 
 INSERT INTO item (item_id, item_name, category, location, tracking_type, total_quantity) VALUES
 (1, 'Beaker', 'Glassware', 'Chemistry lab', 'Count', 20),
