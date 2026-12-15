@@ -1,42 +1,42 @@
 USE lendsDB;
 
-INSERT INTO admin (admin_id, first_name, last_name, email, password) VALUES
-(1, 'Shalom', 'Asa', 'shalomasa9@up.edu.ph', NULL),
-(2, 'Rafael', 'Asa', 'rlmamaba@up.edu.ph', NULL);
+INSERT INTO admin (first_name, last_name, email, password) VALUES
+('Shalom', 'Asa', 'shalomasa9@up.edu.ph', NULL),
+('Rafael', 'Asa', 'rlmamaba@up.edu.ph', NULL);
 
-INSERT INTO regular_user (user_id, first_name, last_name, email, password, account_status) VALUES
--- (1, 'Maria', 'Dela Cruz', 'mjdelacruz@up.edu.ph', 'user123', 'Active'),
--- (2, 'Juan', 'Dela Cruz', 'jpdelacruz@up.edu.ph', 'user123', 'Active'),
--- (3, 'Jane', 'Doe', 'jsdoe@up.edu.ph', 'user123', 'Active'),
--- (4, 'John', 'Doe', 'jsdoe1@up.edu.ph', 'user123', 'Active');
+INSERT INTO regular_user (first_name, last_name, email, password, account_status) VALUES
+('Maria', 'Dela Cruz', 'mjdelacruz@up.edu.ph', 'user123', 'Active'),
+('Juan', 'Dela Cruz', 'jpdelacruz@up.edu.ph', 'user123', 'Active'),
+('Jane', 'Doe', 'jsdoe@up.edu.ph', 'user123', 'Active'),
+('John', 'Doe', 'jsdoe1@up.edu.ph', 'user123', 'Active');
 
-INSERT INTO item (item_id, item_name, category, location, tracking_type, total_quantity) VALUES
-(1, 'Beaker', 'Glassware', 'Chemistry lab', 'Count', 20),
-(2, 'Petri Dish', 'Glassware', 'Chemistry lab', 'Count', 50),
-(3, 'Test Tube', 'Glassware', 'KA basement', 'Count', 100),
-(4, 'Graduated Cylinder', 'Glassware', 'KA basement', 'Count', 25),
-(5, 'Microscope', 'Optics', 'Chemistry lab', 'Serialized', 2),
-(6, 'Triple Beam Balance', 'Measurement', 'KA basement', 'Serialized', 2),
-(7, 'Digital Multimeter', 'Electronics', 'KA basement', 'Serialized', 2);
+INSERT INTO item (item_name, category, location, tracking_type, total_quantity) VALUES
+('Beaker', 'Glassware', 'Chemistry lab', 'Count', 20),
+('Petri Dish', 'Glassware', 'Chemistry lab', 'Count', 50),
+('Test Tube', 'Glassware', 'KA basement', 'Count', 100),
+('Graduated Cylinder', 'Glassware', 'KA basement', 'Count', 25),
+('Microscope', 'Optics', 'Chemistry lab', 'Serialized', 2),
+('Triple Beam Balance', 'Measurement', 'KA basement', 'Serialized', 2),
+('Digital Multimeter', 'Electronics', 'KA basement', 'Serialized', 2);
 
-INSERT INTO serialized_unit (unit_id, item_id, serial_number, item_status, unit_condition) VALUES
-(1, 5, 'MIC-001', 'Available', 'good'),
-(2, 5, 'MIC-002', 'Under Maintenance', 'broken lens'),
-(3, 6, 'TBB-001', 'Available', 'good but has small scratches'),
-(4, 6, 'TBB-002', 'Available', 'good'),
-(5, 7, 'DMM-001', 'Available', 'good'),
-(6, 7, 'DMM-002', 'Available', 'good');
+INSERT INTO serialized_unit (item_id, serial_number, item_status, unit_condition) VALUES
+(5, 'MIC-001', 'Available', 'good'),
+(5, 'MIC-002', 'Under Maintenance', 'broken lens'),
+(6, 'TBB-001', 'Available', 'good but has small scratches'),
+(6, 'TBB-002', 'Available', 'good'),
+(7, 'DMM-001', 'Available', 'good'),
+(7, 'DMM-002', 'Available', 'good');
 
-INSERT INTO timeslot (timeslot_id, `date`, start_time, end_time) VALUES
-(1, '2026-12-10', '09:00', '10:30'),
-(2, '2026-12-15', '09:00', '11:00'),
-(3, '2026-12-16', '13:00', '14:30');
+INSERT INTO timeslot (`date`, start_time, end_time) VALUES
+('2026-12-10', '09:00', '10:30'),
+('2026-12-25', '09:00', '11:00'),
+('2026-12-16', '13:00', '14:30');
 
-INSERT INTO request (request_id, user_id, item_id, timeslot_id, quantity, purpose) VALUES
-(1, 1, 1, 1, 5, 'thesis experiment'),
-(2, 1, 5, 2, 1, 'BIO class project'),
-(3, 3, 1, 2, 8, 'BIO class project'),
-(4, 4, 2, 3, 2, 'class activity');
+INSERT INTO request (user_id, item_id, timeslot_id, quantity, purpose) VALUES
+(1, 1, 1, 5, 'thesis experiment'),
+(1, 5, 2, 1, 'BIO class project'),
+(3, 1, 2, 8, 'BIO class project'),
+(4, 2, 3, 2, 'class activity');
 
 INSERT INTO request_unit (request_id, unit_id) VALUES
 (2, 1);
