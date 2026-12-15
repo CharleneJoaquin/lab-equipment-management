@@ -131,7 +131,7 @@ $categories = $conn->query("SELECT DISTINCT category FROM item_availability ORDE
                             <th>Equipment</th>
                             <th>Location</th>
                             <th>Category</th>
-                            <th>Status</th>
+                            <th>Tracking</th>
                             <th>Total</th>
                             <th>Available</th>
                             <th>Checked out</th>
@@ -146,15 +146,7 @@ $categories = $conn->query("SELECT DISTINCT category FROM item_availability ORDE
                                 <td><?= htmlspecialchars($item['item_name'])?></td>
                                 <td><?= htmlspecialchars($item['location'])?></td>
                                 <td><?= htmlspecialchars($item['category'])?></td>
-
-                                <td> 
-                                    <?php if ($item['available']>0):?>
-                                        <span class="status available">Available</span>
-                                    <?php else: ?>
-                                        <span class="status unavailable">Unavailable</span>
-                                    <?php endif; ?>
-                                </td>
-
+                                <td><span class="tracking"><?= $item['tracking_type'] === 'Serialized' ? 'Serialized' : 'By count' ?></span></td>
                                 <td><?= htmlspecialchars($item['total_quantity'])?></td>
                                 <td><?= htmlspecialchars($item['available'])?></td>
                                 <td><?= htmlspecialchars($item['checked_out'])?></td>
