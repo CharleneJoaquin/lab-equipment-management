@@ -125,13 +125,20 @@ SELECT item.*,
       WHERE request.item_id = item.item_id
       AND current_request_status.request_status IN ('Active', 'Overdue')), 0)
   END AS checked_out,
-  -- items not in use
+  -- items retired
   CASE WHEN item.tracking_type = 'Serialized'
     THEN (SELECT COUNT(*) FROM serialized_unit
       WHERE serialized_unit.item_id = item.item_id
       AND serialized_unit.item_status = 'Retired')
     ELSE item.retired_count
-  END AS retired
+  END AS retired,
+  -- items under maintenance
+  CASE WHEN item.tracking_type = 'Serialized'
+    THEN (SELECT COUNT(*) FROM serialized_unit
+      WHERE serialized_unit.item_id = item.item_id
+      AND serialized_unit.item_status = 'Under Maintenance')
+    ELSE item.under_maintenance_count
+  END AS under_maintenance
 FROM item;
 
 -- has the total number of available units
