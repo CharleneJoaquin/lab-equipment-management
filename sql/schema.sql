@@ -96,3 +96,51 @@ CREATE INDEX idx_item_search ON item (item_name, category, location);
 CREATE INDEX idx_item_serialized ON serialized_unit (item_status, unit_condition);
 CREATE INDEX idx_timeslot ON timeslot (`date`, start_time, end_time);
 CREATE INDEX idx_request_status ON request_status (request_id, request_status);
+
+-- for derived attributes
+CREATE OR REPLACE VIEW latest_status_sequence AS
+SELECT request_id, MAX(status_sequence) 
+AS status_sequence
+FROM request_status
+GROUP BY request_id;
+
+CREATE OR REPLACE VIEW current_request_status AS
+SELECT request_status.*
+FROM request_status
+JOIN latest_status_sequence 
+USING (request_id, status_sequence);
+
+-- item counts of checked out and retired
+CREATE OR REPLACE VIEW item_counts AS
+SELECT item.*,
+  -- units currently borrowed
+  CASE WHEN item.tracking_type = 'Serialized'
+    THEN (SELECT COUNT(*) FROM serialized_unit
+      WHERE serialized_unit.item_id = item.item_id 
+      AND serialized_unit.item_status = 'Checked Out')
+    -- for items tracked by count
+    ELSE COALESCE((SELECT SUM(request.quantity) FROM request
+      JOIN current_request_status
+      ON current_request_status.request_id = request.request_id
+      WHERE request.item_id = item.item_id
+      AND current_request_status.request_status IN ('Active', 'Overdue')), 0)
+  END AS checked_out,
+  -- items not in use
+  CASE WHEN item.tracking_type = 'Serialized'
+    THEN (SELECT COUNT(*) FROM serialized_unit
+      WHERE serialized_unit.item_id = item.item_id
+      AND serialized_unit.item_status = 'Retired')
+    ELSE item.retired_count
+  END AS retired
+FROM item;
+
+-- has the total number of available units
+CREATE OR REPLACE VIEW item_availability AS
+SELECT item_counts.*,
+  CASE WHEN item_counts.tracking_type = 'Serialized'
+  THEN (SELECT COUNT(*) FROM serialized_unit
+    WHERE serialized_unit.item_id = item_counts.item_id
+    AND serialized_unit.item_status = 'Available')
+  ELSE item_counts.total_quantity - item_counts.under_maintenance_count - item_counts.retired - item_counts.checked_out
+  END AS available
+FROM item_counts;
