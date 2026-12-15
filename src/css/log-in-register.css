@@ -59,6 +59,12 @@
     border-color: var(--red);
 }
 
+/*thicker red outline when error field is selected (instead of default browser color)*/
+.input-field input.input-error:focus {
+    outline: 2px solid var(--red);
+    outline-offset: -1px;
+}
+
 .form-footer {
     margin-top: 14px;
     font-size: 12px;
