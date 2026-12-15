@@ -161,7 +161,7 @@ if(isset($_POST['signIn'])){
        session_start();
        $_SESSION["email"] = $email;
        $_SESSION["role"] = "admin";
-       $_SESSION["name"] = $user["first_name"] . " " . $user["last_name"];
+       $_SESSION["name"] = $admin["first_name"] . " " . $admin["last_name"];
        header("Location: ../admin/homepage.php");
        exit();
    }
