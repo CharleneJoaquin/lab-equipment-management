@@ -2,13 +2,14 @@ USE lendsDB;
 
 INSERT INTO admin (first_name, last_name, email, password) VALUES
 ('Shalom', 'Asa', 'shalomasa9@up.edu.ph', NULL),
-('Rafael', 'Asa', 'rlmamaba@up.edu.ph', NULL);
+('Rafael', 'Asa', 'rlmamaba@up.edu.ph', NULL),
+('admin', 'user', 'admin@up.edu.ph', '$2y$10$jgHrTEJavL5UDdDakFJ/f.xg9IdIE1Eg1WeeSw51pkGRySIegTya2');
 
 INSERT INTO regular_user (first_name, last_name, email, password, account_status) VALUES
-('Maria', 'Dela Cruz', 'mjdelacruz@up.edu.ph', 'user123', 'Active'),
-('Juan', 'Dela Cruz', 'jpdelacruz@up.edu.ph', 'user123', 'Active'),
-('Jane', 'Doe', 'jsdoe@up.edu.ph', 'user123', 'Active'),
-('John', 'Doe', 'jsdoe1@up.edu.ph', 'user123', 'Active');
+('Maria', 'Dela Cruz', 'mjdelacruz@up.edu.ph', '$2y$10$WbP7sbjc2.zbUj.WtiZwxeqi6mY3Ag8hKgPaOJblc4yh4BHSIO1CG', 'Active'),
+('Juan', 'Dela Cruz', 'jpdelacruz@up.edu.ph', '$2y$10$WbP7sbjc2.zbUj.WtiZwxeqi6mY3Ag8hKgPaOJblc4yh4BHSIO1CG', 'Active'),
+('Jane', 'Doe', 'jsdoe@up.edu.ph', '$2y$10$WbP7sbjc2.zbUj.WtiZwxeqi6mY3Ag8hKgPaOJblc4yh4BHSIO1CG', 'Active'),
+('John', 'Doe', 'jsdoe1@up.edu.ph', '$2y$10$WbP7sbjc2.zbUj.WtiZwxeqi6mY3Ag8hKgPaOJblc4yh4BHSIO1CG', 'Active');
 
 INSERT INTO item (item_name, category, location, tracking_type, total_quantity) VALUES
 ('Beaker', 'Glassware', 'Chemistry lab', 'Count', 20),
