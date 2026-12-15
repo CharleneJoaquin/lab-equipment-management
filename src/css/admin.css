@@ -94,6 +94,25 @@
     display: flex;
     gap: 6px;
 }
+
+/*edit and delete buttons*/
+.icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--rounding-small);
+    color: var(--text-muted);
+}
+
+.icon-button svg {
+    width: 18px;
+    height: 18px;
+}
+
+.icon-button:hover        { background: var(--maroon-hover); color: var(--maroon); }
+.icon-button.delete:hover { background: var(--red-muted);    color: var(--red); }
  
 /* --catalog table-- */
  
@@ -126,6 +145,10 @@
 }
  
 /* --requests table-- */
+
+.admin-table th:last-child, .admin-table td:last-child {
+    width: 1%;
+}
  
 .table-scroll {
     overflow-x: auto;

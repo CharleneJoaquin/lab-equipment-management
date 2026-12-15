@@ -3,6 +3,11 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
     header("Location: ../index.php");
     exit();
 }
+require __DIR__ . '/../php/connect.php';
+
+$items = $conn->query("SELECT * FROM item_availability WHERE is_archived = FALSE ORDER BY item_id")->fetch_all(MYSQLI_ASSOC);
+
+$categories = $conn->query("SELECT DISTINCT category FROM item_availability ORDER BY category")->fetch_all(MYSQLI_ASSOC);
 ?>
 
 <!DOCTYPE html>
@@ -129,89 +134,50 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
                             <th>Status</th>
                             <th>Total</th>
                             <th>Available</th>
-                            <th>Actions</th>
+                            <th>Checked out</th>
+                            <th>Retired</th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td>E-001</td>
-                            <td>sample item 1</td>
-                            <td>Chem Lab 1</td>
-                            <td>Glassware</td>
-                            <td><span class="status available">Available</span></td>
-                            <td>10</td>
-                            <td>7</td>
-                            <td>
-                                <div class="actions">
-                                    <a href="#" class="button outline small">Edit</a>
-                                    <a href="#" class="button outline small">Delete</a>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>E-002</td>
-                            <td>sample item 2</td>
-                            <td>Physics Lab</td>
-                            <td>Electronics</td>
-                            <td><span class="status borrowed">All borrowed</span></td>
-                            <td>4</td>
-                            <td>0</td>
-                            <td>
-                                <div class="actions">
-                                    <a href="#" class="button outline small">Edit</a>
-                                    <a href="#" class="button outline small">Delete</a>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>E-003</td>
-                            <td>sample item 3</td>
-                            <td>Chem Lab 2</td>
-                            <td>Glassware</td>
-                            <td><span class="status maintenance">Maintenance</span></td>
-                            <td>2</td>
-                            <td>0</td>
-                            <td>
-                                <div class="actions">
-                                    <a href="#" class="button outline small">Edit</a>
-                                    <a href="#" class="button outline small">Delete</a>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>E-004</td>
-                            <td>sample item 4</td>
-                            <td>Bio Lab</td>
-                            <td>Instruments</td>
-                            <td><span class="status available">Available</span></td>
-                            <td>6</td>
-                            <td>5</td>
-                            <td>
-                                <div class="actions">
-                                    <a href="#" class="button outline small">Edit</a>
-                                    <a href="#" class="button outline small">Delete</a>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>E-005</td>
-                            <td>sample item 5</td>
-                            <td>Physics Lab</td>
-                            <td>Electronics</td>
-                            <td><span class="status unavailable">Unavailable</span></td>
-                            <td>1</td>
-                            <td>0</td>
-                            <td>
-                                <div class="actions">
-                                    <a href="#" class="button outline small">Edit</a>
-                                    <a href="#" class="button outline small">Delete</a>
-                                </div>
-                            </td>
-                        </tr>
+                        <?php foreach ($items as $item): ?>
+                            <tr>
+                                <td><?= htmlspecialchars($item['item_id'])?></td>
+                                <td><?= htmlspecialchars($item['item_name'])?></td>
+                                <td><?= htmlspecialchars($item['location'])?></td>
+                                <td><?= htmlspecialchars($item['category'])?></td>
+
+                                <td> 
+                                    <?php if ($item['available']>0):?>
+                                        <span class="status available">Available</span>
+                                    <?php else: ?>
+                                        <span class="status unavailable">Unavailable</span>
+                                    <?php endif; ?>
+                                </td>
+
+                                <td><?= htmlspecialchars($item['total_quantity'])?></td>
+                                <td><?= htmlspecialchars($item['available'])?></td>
+                                <td><?= htmlspecialchars($item['checked_out'])?></td>
+                                <td><?= htmlspecialchars($item['retired'])?></td>
+
+                                <td>
+                                    <div class="actions">
+                                        <a href="#" class="icon-button" title="Edit" aria-label="Edit"><i data-lucide="pencil"></i></a>
+                                        <a href="#" class="icon-button delete" title="Delete" aria-label="Delete"><i data-lucide="trash-2"></i></a>
+                                    </div>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+
+                        <?php if (empty($items)): ?>
+                            <tr>
+                                <td colspan="8">No equipment found.</td>
+                            </tr>
+                        <?php endif; ?>
                     </tbody>
                 </table>
             </div>
- 
+
         </main>
     </div>
 
