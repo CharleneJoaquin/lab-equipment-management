@@ -24,8 +24,6 @@ if (isset($_SESSION["email"]) && isset($_SESSION["role"])) {
 <body class="log-in-register-page">
     <main class="log-in-register-card">
         <h1 class="form-title">Log In</h1>
-        <!-- error message -->
-        <p id="login-error" class="form-error" role="alert" hidden>Invalid email or password.</p>
          <!-- success message -->
         <p id="registered-message" class="form-success" role="status" hidden>Account created successfully. Please log in.</p>
         <form method="post" action="php/register.php">
@@ -39,6 +37,7 @@ if (isset($_SESSION["email"]) && isset($_SESSION["role"])) {
                 <i data-lucide="lock"></i>
                 <input type="password" name="password" id="password" placeholder="Password" required>
                 <label class="field-label" for="password">Password</label>
+                <p id="login-error" class="field-error" role="alert" hidden>Invalid email or password.</p>
             </div>
 
             <div class="input-button">
@@ -56,6 +55,8 @@ if (isset($_SESSION["email"]) && isset($_SESSION["role"])) {
     <script>
         if (new URLSearchParams(window.location.search).get("error") === "invalid") {
             document.getElementById("login-error").hidden = false;
+            document.getElementById("email").classList.add("input-error");
+            document.getElementById("password").classList.add("input-error");
         }
         if (new URLSearchParams(window.location.search).get("success") === "registered") {
             document.getElementById("registered-message").hidden = false;

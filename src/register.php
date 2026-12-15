@@ -24,7 +24,7 @@ if (isset($_SESSION["email"]) && isset($_SESSION["role"])) {
 <body class="log-in-register-page">
     <main class="log-in-register-card">
         <h1 class="form-title">Register</h1>
-        <p id="login-error" class="form-error" role="alert" hidden>Email already exists!</p> <!-- error message -->
+        <p id="register-error" class="form-error" role="alert" hidden>Please fill in all fields.</p>
         <form method="post" action="php/register.php">
             <div class="input-field">
                 <i data-lucide="user"></i>
@@ -48,6 +48,7 @@ if (isset($_SESSION["email"]) && isset($_SESSION["role"])) {
                 <i data-lucide="lock"></i>
                 <input type="password" name="password" id="password" placeholder="Password" required>
                 <label class="field-label" for="password">Password</label>
+                <p id="email-error" class="field-error" role="alert" hidden>An account with this email already exists.</p>
             </div>
 
             <div class="input-button">
@@ -63,8 +64,13 @@ if (isset($_SESSION["email"]) && isset($_SESSION["role"])) {
     <script>lucide.createIcons();</script>
     <!-- for error handling invalid input -->
     <script>
-        if (new URLSearchParams(window.location.search).get("error") === "already_exists") {
-            document.getElementById("login-error").hidden = false;
+        const error = new URLSearchParams(window.location.search).get("error");
+        if (error === "already_exists") {
+            document.getElementById("email-error").hidden = false;
+            document.getElementById("email").classList.add("input-error");
+        }
+        if (error === "invalid") {
+            document.getElementById("register-error").hidden = false;
         }
     </script>
 </body>
