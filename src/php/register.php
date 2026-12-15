@@ -114,11 +114,12 @@ if(isset($_POST['signUp'])){
 }
 
 if(isset($_POST['signIn'])){
-   $email=$_POST['email'];
+   $email= strtolower(trim($_POST['email']));
    $password=$_POST['password'];
    
+   //checks regular user
    $stmt = $conn->prepare(
-    "SELECT password FROM regular_user WHERE email = ? LIMIT 1"
+    "SELECT user_id, first_name, last_name, password FROM regular_user WHERE email = ? LIMIT 1"
    );
    if ($stmt === false) {
        echo "Database error: " . $conn->error;
@@ -135,12 +136,15 @@ if(isset($_POST['signIn'])){
        session_start();
        $_SESSION["email"] = $email;
        $_SESSION["role"] = "regular";
+       $_SESSION["user_id"] = $user["user_id"];
+       $_SESSION["name"] = $user["first_name"] . " " . $user["last_name"];
        header("Location: ../user/homepage.php");
        exit();
    }
 
+   //checks admin
    $stmt = $conn->prepare(
-       "SELECT password FROM admin WHERE email = ? LIMIT 1"
+       "SELECT first_name, last_name, password FROM admin WHERE email = ? LIMIT 1"
    );
    if ($stmt === false) {
        echo "Database error: " . $conn->error;
@@ -157,11 +161,12 @@ if(isset($_POST['signIn'])){
        session_start();
        $_SESSION["email"] = $email;
        $_SESSION["role"] = "admin";
+       $_SESSION["name"] = $user["first_name"] . " " . $user["last_name"];
        header("Location: ../admin/homepage.php");
        exit();
    }
 
-header("Location: ../index.php?error=invalid");
-exit;
+    header("Location: ../index.php?error=invalid");
+    exit;
 }
 ?>

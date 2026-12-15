@@ -31,7 +31,7 @@ if (!isset($_SESSION["email"])) {
         <div class="user-menu">
             <button type="button" class="user-menu-button" id="user-menu-button">
                 <i data-lucide="circle-user-round" class="user-menu-avatar"></i>
-                <span>student name</span>
+                <span><?= htmlspecialchars($_SESSION['name'] ?? '') ?></span>
                 <i data-lucide="chevron-down" class="user-menu-caret"></i>
             </button>
             <div class="user-menu-list" id="user-menu-list" hidden>
@@ -77,8 +77,6 @@ if (!isset($_SESSION["email"])) {
                         </tr>
                     </thead>
 
-                    <?php
-                    $conn = lendsDB
                     <tbody>
                         <tr>
                             <td>sample item 1</td>

@@ -31,7 +31,7 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
         <div class="user-menu">
             <button type="button" class="user-menu-button" id="user-menu-button">
                 <i data-lucide="circle-user-round" class="user-menu-avatar"></i>
-                <span>admin name</span>
+                <span><?= htmlspecialchars($_SESSION['name'] ?? '') ?></span>
                 <i data-lucide="chevron-down" class="user-menu-caret"></i>
             </button>
             <div class="user-menu-list" id="user-menu-list" hidden>
