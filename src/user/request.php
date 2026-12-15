@@ -69,6 +69,9 @@
                             <th>Action</th>
                         </tr>
                     </thead>
+
+                    <?php
+                    $conn = lendsDB
                     <tbody>
                         <tr>
                             <td>sample item 1</td>
