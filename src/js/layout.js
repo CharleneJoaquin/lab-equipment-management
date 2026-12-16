@@ -18,17 +18,24 @@ function saveCollapsed(collapsed) {
 root.classList.toggle("sidebar-collapsed", loadCollapsed());
 
 //runs as soon as the page loads
-document.addEventListener("DOMContentLoaded", function () {
+function initializePage() {
     //initialize lucide icons if lucide is loaded
     if (window.lucide) {
         lucide.createIcons();
     }
 
-    //initialize sidebar, user menu, and add equipment panel
+    //initialize sidebar, user menu, add equipment panel, and tracking fields
     setUpSidebar();
     setUpUserMenu();
     setUpAddEquipmentPanel();
-});
+    setUpTrackingFields();
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initializePage);
+} else {
+    initializePage();
+}
 
 function setUpSidebar() {
     const toggle = document.getElementById("sidebar-toggle");
@@ -73,4 +80,36 @@ function setUpAddEquipmentPanel() {
             if (firstInput) firstInput.focus();
         }
     });
+}
+
+// Disables input fields based on the selected tracking type (Serialized or Count)
+function setUpTrackingFields() {
+    const trackingType = document.getElementById("tracking_type");
+    if (!trackingType) return;
+
+    const serializedFields = [
+        document.getElementById("serial_number"),
+        document.getElementById("equipment_status")
+    ];
+    const quantityFields = [
+        document.getElementById("total_quantity"),
+        document.getElementById("checked_out_count"),
+        document.getElementById("under_maintenance_count"),
+        document.getElementById("retired_count")
+    ];
+
+    function updateFields() {
+        const isSerialized = trackingType.value === "Serialized";
+        const isCount = trackingType.value === "Count";
+
+        serializedFields.forEach(function (field) {
+            if (field) field.disabled = !isSerialized;
+        });
+        quantityFields.forEach(function (field) {
+            if (field) field.disabled = !isCount;
+        });
+    }
+
+    trackingType.addEventListener("change", updateFields);
+    updateFields();
 }

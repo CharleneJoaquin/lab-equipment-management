@@ -19,7 +19,7 @@ $categories = $conn->query("SELECT DISTINCT category FROM item_availability ORDE
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/layout.css">
     <link rel="stylesheet" href="../css/admin.css">
-    <script src="../js/layout.js"></script>
+    <script src="../js/layout.js?v=<?= filemtime(__DIR__ . '/../js/layout.js') ?>" defer></script>
 </head>
  
 <body class="admin-screen">
@@ -136,7 +136,7 @@ $categories = $conn->query("SELECT DISTINCT category FROM item_availability ORDE
                             <th>Available</th>
                             <th>Checked out</th>
                             <th>Retired</th>
-                            <th></th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
