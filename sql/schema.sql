@@ -97,7 +97,7 @@ CREATE INDEX idx_item_serialized ON serialized_unit (item_status, unit_condition
 CREATE INDEX idx_timeslot ON timeslot (`date`, start_time, end_time);
 CREATE INDEX idx_request_status ON request_status (request_id, request_status);
 
--- for derived attributes
+-- FOR DERIVED ATTRIBUTES
 CREATE OR REPLACE VIEW latest_status_sequence AS
 SELECT request_id, MAX(status_sequence) 
 AS status_sequence
@@ -110,6 +110,7 @@ FROM request_status
 JOIN latest_status_sequence 
 USING (request_id, status_sequence);
 
+-- EQUIPMENT CATALOG PAGE
 -- item counts of checked out and retired
 CREATE OR REPLACE VIEW item_counts AS
 SELECT item.*,
@@ -151,3 +152,16 @@ SELECT item_counts.*,
   ELSE item_counts.total_quantity - item_counts.under_maintenance_count - item_counts.retired - item_counts.checked_out
   END AS available
 FROM item_counts;
+
+-- PROFILES PAGE
+-- count of request status per user
+CREATE OR REPLACE VIEW user_request_counts AS
+SELECT regular_user.user_id, regular_user.first_name, regular_user.last_name, regular_user.email, regular_user.account_status,
+  COUNT(CASE WHEN current_request_status.request_status = 'Active' THEN 1 END) AS active,
+  COUNT(CASE WHEN current_request_status.request_status = 'Pending' THEN 1 END) AS pending,
+  COUNT(CASE WHEN current_request_status.request_status = 'Completed' THEN 1 END) AS completed,
+  COUNT(CASE WHEN current_request_status.request_status = 'Overdue' THEN 1 END) AS overdue
+FROM regular_user
+LEFT JOIN request ON request.user_id = regular_user.user_id
+LEFT JOIN current_request_status ON current_request_status.request_id = request.request_id
+GROUP BY regular_user.user_id, regular_user.first_name, regular_user.last_name, regular_user.email, regular_user.account_status;

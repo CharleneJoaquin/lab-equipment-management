@@ -3,6 +3,9 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
     header("Location: ../index.php");
     exit();
 }
+require __DIR__ . '/../php/connect.php';
+
+$users = $conn->query("SELECT * FROM user_request_counts ORDER BY user_id")->fetch_all(MYSQLI_ASSOC);
 ?>
 
 <!DOCTYPE html>
@@ -117,78 +120,35 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
                             <th>Pending</th>
                             <th>Completed</th>
                             <th>Overdue</th>
-                            <th>Actions</th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td>U-001</td>
-                            <td>Juan</td>
-                            <td>Dela Cruz</td>
-                            <td>jdcruz@up.edu.ph</td>
-                            <td><span class="status user-active">Active</span></td>
-                            <td>1</td>
-                            <td>0</td>
-                            <td>4</td>
-                            <td>0</td>
-                            <td>
-                                <div class="actions">
-                                    <a href="#" class="button outline small">Edit</a>
-                                    <a href="#" class="button outline small">Suspend</a>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>U-002</td>
-                            <td>Maria</td>
-                            <td>Dela Cruz</td>
-                            <td>mdcruz@up.edu.ph</td>
-                            <td><span class="status user-active">Active</span></td>
-                            <td>0</td>
-                            <td>2</td>
-                            <td>3</td>
-                            <td>1</td>
-                            <td>
-                                <div class="actions">
-                                    <a href="#" class="button outline small">Edit</a>
-                                    <a href="#" class="button outline small">Suspend</a>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>U-003</td>
-                            <td>Pedro</td>
-                            <td>Reyes</td>
-                            <td>pdreyes@up.edu.ph</td>
-                            <td><span class="status suspended">Suspended</span></td>
-                            <td>0</td>
-                            <td>0</td>
-                            <td>1</td>
-                            <td>2</td>
-                            <td>
-                                <div class="actions">
-                                    <a href="#" class="button outline small">Edit</a>
-                                    <a href="#" class="button outline small">Activate</a>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>U-004</td>
-                            <td>Ana</td>
-                            <td>Lopez</td>
-                            <td>anlopez@up.edu.ph</td>
-                            <td><span class="status user-active">Active</span></td>
-                            <td>2</td>
-                            <td>1</td>
-                            <td>7</td>
-                            <td>0</td>
-                            <td>
-                                <div class="actions">
-                                    <a href="#" class="button outline small">Edit</a>
-                                    <a href="#" class="button outline small">Suspend</a>
-                                </div>
-                            </td>
-                        </tr>
+                        <?php foreach ($users as $user): ?>
+                            <tr>
+                                <td><?= htmlspecialchars($user['user_id'])?></td>
+                                <td><?= htmlspecialchars($user['first_name'])?></td>
+                                <td><?= htmlspecialchars($user['last_name'])?></td>
+                                <td><?= htmlspecialchars($user['email'])?></td>
+                                <td><span class="status <?=$user['account_status'] === 'Active' ? 'user-active' : 'suspended' ?>"><?= htmlspecialchars($user['account_status'])?></span></td>
+                                <td><?= htmlspecialchars($user['active'])?></td>
+                                <td><?= htmlspecialchars($user['pending'])?></td>
+                                <td><?= htmlspecialchars($user['completed'])?></td>
+                                <td><?= htmlspecialchars($user['overdue'])?></td>
+                                
+                                <td>
+                                    <div class="actions">
+                                        <a href="#" class="icon-button" title="Edit" aria-label="Edit"><i data-lucide="pencil"></i></a>
+                                    </div>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+
+                        <?php if (empty($users)): ?>
+                            <tr>
+                                <td colspan="10">No users found.</td>
+                            </tr>
+                        <?php endif; ?>
                     </tbody>
                 </table>
             </div>
