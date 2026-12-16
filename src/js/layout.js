@@ -24,9 +24,10 @@ document.addEventListener("DOMContentLoaded", function () {
         lucide.createIcons();
     }
 
-    //initialize sidebar and user menu
+    //initialize sidebar, user menu, and add equipment panel
     setUpSidebar();
     setUpUserMenu();
+    setUpAddEquipmentPanel();
 });
 
 function setUpSidebar() {
@@ -53,6 +54,23 @@ function setUpUserMenu() {
     document.addEventListener("click", function (event) {
         if (!menu.contains(event.target)) {
             list.hidden = true;
+        }
+    });
+}
+
+function setUpAddEquipmentPanel() {
+    const button = document.getElementById("add-equipment-toggle");
+    const panel = document.getElementById("add-equipment-panel");
+    if (!button || !panel) return;
+
+    button.addEventListener("click", function () {
+        const isExpanded = button.getAttribute("aria-expanded") === "true";
+        button.setAttribute("aria-expanded", String(!isExpanded));
+        panel.hidden = isExpanded;
+
+        if (!isExpanded) {
+            const firstInput = panel.querySelector("input, select");
+            if (firstInput) firstInput.focus();
         }
     });
 }
