@@ -31,8 +31,12 @@
         <input type="text" id="total_quantity">
     </div>
     <div>
-        <label for="available_count">Available Quantity</label>
-        <input type="text" id="available_count">
+        <label for="under_maintenance_count">Under Maintenance Quantity</label>
+        <input type="text" id="under_maintenance_count">
+    </div>
+    <div>
+        <label for="retired_count">Retired Quantity</label>
+        <input type="text" id="retired_count">
     </div>
     <div>
         <label for="serial_number">Serial Number</label>
