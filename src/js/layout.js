@@ -89,11 +89,11 @@ function setUpTrackingFields() {
 
     const serializedFields = [
         document.getElementById("serial_number"),
-        document.getElementById("equipment_status")
+        document.getElementById("equipment_status"),
+        document.getElementById("unit_condition")
     ];
     const quantityFields = [
         document.getElementById("total_quantity"),
-        document.getElementById("checked_out_count"),
         document.getElementById("under_maintenance_count"),
         document.getElementById("retired_count")
     ];
