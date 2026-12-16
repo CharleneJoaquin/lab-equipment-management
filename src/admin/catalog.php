@@ -163,7 +163,7 @@ $categories = $conn->query("SELECT DISTINCT category FROM item_availability ORDE
 
                         <?php if (empty($items)): ?>
                             <tr>
-                                <td colspan="8">No equipment found.</td>
+                                <td colspan="10">No equipment found.</td>
                             </tr>
                         <?php endif; ?>
                     </tbody>
