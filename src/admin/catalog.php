@@ -135,7 +135,7 @@ $categories = $conn->query("SELECT DISTINCT category FROM item_availability ORDE
                             <th>Total</th>
                             <th>Available</th>
                             <th>Checked out</th>
-                            <th>Under maintenance</th>
+                            <th>Retired</th>
                             <th></th>
                         </tr>
                     </thead>
@@ -150,7 +150,7 @@ $categories = $conn->query("SELECT DISTINCT category FROM item_availability ORDE
                                 <td><?= htmlspecialchars($item['total_quantity'])?></td>
                                 <td><?= htmlspecialchars($item['available'])?></td>
                                 <td><?= htmlspecialchars($item['checked_out'])?></td>
-                                <td><?= htmlspecialchars($item['under_maintenance'])?></td>
+                                <td><?= htmlspecialchars($item['retired'])?></td>
 
                                 <td>
                                     <div class="actions">

@@ -24,7 +24,7 @@ document.addEventListener("DOMContentLoaded", function () {
         lucide.createIcons();
     }
 
-    //initialize sidebar and user menu
+    //initialize sidebar, user menu, and add equipment panel
     setUpSidebar();
     setUpUserMenu();
     setUpAddEquipmentPanel();
