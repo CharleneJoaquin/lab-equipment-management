@@ -110,17 +110,6 @@ FROM request_status
 JOIN latest_status_sequence 
 USING (request_id, status_sequence);
 
--- HOME PAGE (ADMIN)
--- for dashboard statistic cards
-CREATE OR REPLACE VIEW dashboard_stats AS
-SELECT
-  COUNT(CASE WHEN current_request_status.request_status = 'Active' THEN 1 END) AS active,
-  COUNT(CASE WHEN current_request_status.request_status = 'Pending' THEN 1 END) AS pending,
-  COUNT(CASE WHEN current_request_status.request_status = 'Overdue' THEN 1 END) AS overdue,
-  (SELECT COALESCE(SUM(item_counts.under_maintenance), 0) FROM item_counts
-    WHERE item_counts.is_archived = FALSE) AS under_maintenance
-FROM current_request_status;
-
 -- EQUIPMENT CATALOG PAGE (ADMIN)
 -- item counts of checked out and retired
 CREATE OR REPLACE VIEW item_counts AS
@@ -188,3 +177,25 @@ FROM regular_user
 LEFT JOIN request ON request.user_id = regular_user.user_id
 LEFT JOIN current_request_status ON current_request_status.request_id = request.request_id
 GROUP BY regular_user.user_id, regular_user.first_name, regular_user.last_name, regular_user.email, regular_user.account_status;
+
+-- HOME PAGE (ADMIN)
+-- for dashboard statistic cards
+CREATE OR REPLACE VIEW dashboard_stats AS
+SELECT
+  COUNT(CASE WHEN current_request_status.request_status = 'Active' THEN 1 END) AS active,
+  COUNT(CASE WHEN current_request_status.request_status = 'Pending' THEN 1 END) AS pending,
+  COUNT(CASE WHEN current_request_status.request_status = 'Overdue' THEN 1 END) AS overdue,
+  (SELECT COALESCE(SUM(item_counts.under_maintenance), 0) FROM item_counts
+    WHERE item_counts.is_archived = FALSE) AS under_maintenance
+FROM current_request_status;
+
+-- MY REQUESTS PAGE (USER)
+CREATE OR REPLACE VIEW my_request_details AS
+SELECT request.request_id, regular_user.email, item.item_name, request.quantity, timeslot.date,
+  CONCAT(timeslot.start_time, '-', timeslot.end_time) AS timeslot,
+  current_request_status.request_status, current_request_status.remark
+FROM request
+JOIN regular_user ON regular_user.user_id = request.user_id
+JOIN item ON item.item_id = request.item_id
+JOIN timeslot ON timeslot.timeslot_id = request.timeslot_id
+JOIN current_request_status ON current_request_status.request_id = request.request_id;
