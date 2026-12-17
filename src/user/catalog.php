@@ -148,8 +148,14 @@ if (!isset($_SESSION["email"])) {
                         <ul>
                             <li>sample item 1 <span>x1</span></li>
                             <li>sample item 4 <span>x2</span></li>
-                            <label for="time_slot">Choose a time from 08:00 to 20:00 at increments of 30 mins for your reservation:</label>
-                            <input type="time" id="time_slot" name="time_slot" min="08:00" max="20:00" value="08:00" step="1800" required/>
+                            <li>Choose a date atleast 1 day later and time from 08:00 to 20:00 at increments of 30 mins for your reservation:</li>
+                            <label for="req_date">Date:</label>
+                            <input type="date" id="req_date" name="req_date" required/>
+                            <label for="time_start">Time Start:</label>
+                            <input type="time" id="time_start" name="time_start" min="08:00" max="19:30" value="08:00" step="1800" required/>
+                            <label for="time_end">Time End:</label>
+                            <input type="time" id="time_end" name="time_end" min="08:30" max="20:00" value="20:00" step="1800" required/>
+                            <li></li>
                         </ul>
  
                         <label for="purpose">Purpose</label>

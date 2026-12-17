@@ -29,6 +29,7 @@ function initializePage() {
     setUpUserMenu();
     setUpAddEquipmentPanel();
     setUpTrackingFields();
+    updateReservationDateMin()
 }
 
 if (document.readyState === "loading") {
@@ -65,6 +66,7 @@ function setUpUserMenu() {
     });
 }
 
+// Toggles the visibility of the add equipment panel and focuses on the first input field when expanded
 function setUpAddEquipmentPanel() {
     const button = document.getElementById("add-equipment-toggle");
     const panel = document.getElementById("add-equipment-panel");
@@ -82,7 +84,7 @@ function setUpAddEquipmentPanel() {
     });
 }
 
-// Disables input fields based on the selected tracking type (Serialized or Count)
+// Disables input fields based on the selected tracking type in admin_add_equipment (Serialized or Count)
 function setUpTrackingFields() {
     const trackingType = document.getElementById("tracking_type");
     if (!trackingType) return;
@@ -112,4 +114,14 @@ function setUpTrackingFields() {
 
     trackingType.addEventListener("change", updateFields);
     updateFields();
+}
+
+// Updates the minimum date for the reservation date input to be at least 1 day later than today
+function updateReservationDateMin() {
+    const reqDateInput = document.getElementById("req_date");
+    if (!reqDateInput) return;
+
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    reqDateInput.min = tomorrow.toISOString().split("T")[0];
 }
