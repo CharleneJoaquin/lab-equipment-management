@@ -63,7 +63,7 @@ CREATE TABLE request_status (
   request_id INT NOT NULL,
   status_sequence INT NOT NULL DEFAULT 0,
   admin_id INT,
-  request_status ENUM('Pending','Confirmed','Rejected','Cancelled','Active','Overdue','Completed') NOT NULL,
+  request_status ENUM('Pending','Approved','Rejected','Cancelled','Active','Overdue','Completed') NOT NULL,
   last_updated DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   remark VARCHAR(100),
   PRIMARY KEY (request_id, status_sequence),
@@ -110,7 +110,7 @@ FROM request_status
 JOIN latest_status_sequence 
 USING (request_id, status_sequence);
 
--- EQUIPMENT CATALOG PAGE
+-- EQUIPMENT CATALOG PAGE (ADMIN)
 -- item counts of checked out and retired
 CREATE OR REPLACE VIEW item_counts AS
 SELECT item.*,
@@ -121,8 +121,7 @@ SELECT item.*,
       AND serialized_unit.item_status = 'Checked Out')
     -- for items tracked by count
     ELSE COALESCE((SELECT SUM(request.quantity) FROM request
-      JOIN current_request_status
-      ON current_request_status.request_id = request.request_id
+      JOIN current_request_status ON current_request_status.request_id = request.request_id
       WHERE request.item_id = item.item_id
       AND current_request_status.request_status IN ('Active', 'Overdue')), 0)
   END AS checked_out,
@@ -153,7 +152,20 @@ SELECT item_counts.*,
   END AS available
 FROM item_counts;
 
--- PROFILES PAGE
+-- REQUEST PAGE (ADMIN)
+CREATE OR REPLACE VIEW request_details AS
+SELECT request.request_id,
+  CONCAT(regular_user.first_name, ' ', regular_user.last_name) AS full_name, 
+  regular_user.account_status, item.item_name, request.quantity, timeslot.date,
+  CONCAT(timeslot.start_time, '-', timeslot.end_time) AS timeslot,
+  request.purpose, current_request_status.request_status
+FROM request
+JOIN regular_user ON regular_user.user_id = request.user_id
+JOIN item ON item.item_id = request.item_id
+JOIN timeslot ON timeslot.timeslot_id = request.timeslot_id
+JOIN current_request_status ON current_request_status.request_id = request.request_id;
+
+-- PROFILES PAGE (ADMIN)
 -- count of request status per user
 CREATE OR REPLACE VIEW user_request_counts AS
 SELECT regular_user.user_id, regular_user.first_name, regular_user.last_name, regular_user.email, regular_user.account_status,

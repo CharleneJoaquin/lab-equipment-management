@@ -3,6 +3,9 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
     header("Location: ../index.php");
     exit();
 }
+require __DIR__ . '/../php/connect.php';
+
+$requests = $conn->query("SELECT * FROM request_details ORDER BY request_id")->fetch_all(MYSQLI_ASSOC);
 ?>
 
 <!DOCTYPE html>
@@ -108,102 +111,70 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
 
             <!-- table -->
             <div class="table-box">
-                <table class="admin-table">
+                <table>
                     <thead>
                         <tr>
-                            <th>Request ID</th>
+                            <th>ID</th>
                             <th>Requester</th>
                             <th>Equipment</th>
                             <th>Qty</th>
                             <th>Date</th>
                             <th>Time</th>
+                            <th>Purpose</th>
                             <th>Status</th>
-                            <th>Actions</th>
+                            <th>Action</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td>R-001</td>
-                            <td>Juan Dela Cruz</td>
-                            <td>sample item 1</td>
-                            <td>1</td>
-                            <td>Dec 15, 2026</td>
-                            <td>9:00 - 10:00 AM</td>
-                            <td><span class="status pending">Pending</span></td>
-                            <td>
-                                <div class="actions">
-                                    <a href="#" class="button-approve small">Approve</a>
-                                    <a href="#" class="button-reject small">Reject</a>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>R-002</td>
-                            <td>Juan Dela Cruz</td>
-                            <td>sample item 4</td>
-                            <td>2</td>
-                            <td>Dec 16, 2026</td>
-                            <td>1:00 - 3:00 PM</td>
-                            <td><span class="status pending">Pending</span></td>
-                            <td>
-                                <div class="actions">
-                                    <a href="#" class="button-approve small">Approve</a>
-                                    <a href="#" class="button-reject small">Reject</a>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>R-003</td>
-                            <td>Juan Dela Cruz</td>
-                            <td>sample item 2</td>
-                            <td>1</td>
-                            <td>Dec 13, 2026</td>
-                            <td>10:00 - 11:00 AM</td>
-                            <td><span class="status approved">Approved</span></td>
-                            <td>
-                                <div class="actions">
-                                    <a href="#" class="button outline small">Mark returned</a>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>R-004</td>
-                            <td>Juan Dela Cruz</td>
-                            <td>sample item 3</td>
-                            <td>1</td>
-                            <td>Dec 10, 2026</td>
-                            <td>2:00 - 4:00 PM</td>
-                            <td><span class="status overdue">Overdue</span></td>
-                            <td>
-                                <div class="actions">
-                                    <a href="#" class="button outline small">Mark returned</a>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>R-005</td>
-                            <td>Juan Dela Cruz</td>
-                            <td>sample item 5</td>
-                            <td>1</td>
-                            <td>Dec 09, 2026</td>
-                            <td>8:00 - 9:00 AM</td>
-                            <td><span class="status rejected">Rejected</span></td>
-                            <td>
-                                
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>R-006</td>
-                            <td>Juan Dela Cruz</td>
-                            <td>sample item 7</td>
-                            <td>3</td>
-                            <td>Dec 05, 2026</td>
-                            <td>3:00 - 5:00 PM</td>
-                            <td><span class="status returned">Returned</span></td>
-                            <td>
-                                
-                            </td>
-                        </tr>
+                        <?php foreach ($requests as $request): ?>
+                            <tr>
+                                <td><?= htmlspecialchars($request['request_id'])?></td>
+                                <td>
+                                    <?= htmlspecialchars($request['full_name'])?>
+                                    <?php if ($request['account_status'] === 'Suspended'): ?>
+                                        <span class="suspended-tag">Suspended</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td><?= htmlspecialchars($request['item_name'])?></td>
+                                <td><?= htmlspecialchars($request['quantity'])?></td>
+                                <!--Month ##-->
+                                <td><?= strtoupper(date('M d', strtotime($request['date'])))?></td>
+                                <!--##:##-##:##-->
+                                <td>
+                                    <?php [$start, $end] = explode('-', $request['timeslot']); ?>
+                                    <?= date('G:i', strtotime($start))?>-<?= date('G:i', strtotime($end))?>
+                                </td>
+                                <td><?= htmlspecialchars($request['purpose'])?></td>
+                                <!--different classes per status (Under Maintenance would be under-maintenance)-->
+                                <td>
+                                    <span class="status <?= strtolower(str_replace(' ', '-', $request['request_status']))?>">
+                                        <?= htmlspecialchars($request['request_status'])?>
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="actions">
+                                        <?php if ($request['request_status'] === 'Pending'): ?>
+                                            <button type="button" class="button-approve">Approve</button>
+                                            <button type="button" class="button-reject">Reject</button>
+                                        <?php elseif ($request['request_status'] === 'Approved'): ?>
+                                            <button type="button" class="button-checkout">Check Out</button>
+                                            <button type="button" class="button-cancel">Cancel</button>
+                                        <?php elseif (in_array($request['request_status'], ['Active', 'Overdue'])): ?>
+                                            <button type="button" class="button-returned">Mark Returned</button>
+                                        <?php elseif ($request['request_status'] === 'Under Maintenance'): ?>
+                                            <button type="button" class="button-completed">Mark Completed</button>
+                                        <?php endif; ?>
+                                    </div>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+
+                        <?php if (empty($requests)): ?>
+                            <tr>
+                                <td colspan="9">No requests found.</td>
+                            </tr>
+                        <?php endif; ?>
                     </tbody>
                 </table>
             </div>

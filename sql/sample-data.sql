@@ -44,11 +44,11 @@ INSERT INTO request_unit (request_id, unit_id) VALUES
 
 INSERT INTO request_status (request_id, status_sequence, admin_id, request_status, last_updated, remark) VALUES
 (1, 1, NULL, 'Pending', '2026-12-08 10:00', NULL),
-(1, 2, 1, 'Confirmed', '2026-12-08 14:00', NULL),
+(1, 2, 1, 'Approved', '2026-12-08 14:00', NULL),
 (1, 3, 1, 'Active', '2026-12-10 09:00', NULL),
 (1, 4, 1, 'Completed', '2026-12-10 10:30', NULL),
 (2, 1, NULL, 'Pending', '2026-12-11 09:00', NULL),
-(2, 2, 1, 'Confirmed', '2026-12-11 13:00', NULL),
+(2, 2, 1, 'Approved', '2026-12-11 13:00', NULL),
 (3, 1, NULL, 'Pending', '2026-12-12 08:30', NULL),
 (4, 1, NULL, 'Pending', '2026-12-12 15:00', NULL),
 (4, 2, 1, 'Rejected', '2026-12-13 09:00', 'reserved for a class');
