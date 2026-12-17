@@ -112,6 +112,48 @@
 .icon-button:hover { background: var(--maroon-hover); color: var(--maroon); }
 .icon-button.delete:hover { background: var(--red-muted);    color: var(--red); }
 
+.table-body-profile tr:nth-child(2) td {
+    padding: 8px 10px;
+    background: #fafafa;
+}
+
+.edit-profile-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+.edit-profile-form div {
+    display: flex;
+    flex: 1;
+    min-width: 160px;
+    flex-direction: column;
+}
+
+.edit-profile-form label {
+    margin-bottom: 3px;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.edit-profile-form input {
+    height: 32px;
+    width: 100%;
+    padding: 5px 8px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+.edit-profile-form button[type="submit"] {
+    height: 32px;
+    padding: 0 14px;
+    border: 1px solid var(--maroon);
+    border-radius: var(--rounding-small);
+    background: var(--maroon);
+    color: var(--card-bg);
+    cursor: pointer;
+}
+
 /*tracking type (serialized or by count)*/
 .tracking {
     display: inline-block;
