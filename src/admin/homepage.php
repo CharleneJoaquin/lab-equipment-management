@@ -134,8 +134,8 @@ $stats = $conn->query("SELECT * FROM dashboard_stats")->fetch_assoc();
                                 </td>
                                 <td><?= htmlspecialchars($request['item_name'])?></td>
                                 <td><?= htmlspecialchars($request['quantity'])?></td>
-                                <!--Month ##-->
-                                <td><?= strtoupper(date('M d', strtotime($request['date'])))?></td>
+                                <!--Month ##, ####-->
+                                <td><?= date('M d, Y', strtotime($request['date']))?></td>
                                 <!--##:##-##:##-->
                                 <td>
                                     <?php [$start, $end] = explode('-', $request['timeslot']); ?>

@@ -137,8 +137,8 @@ $requests = $conn->query("SELECT * FROM request_details ORDER BY request_id")->f
                                 </td>
                                 <td><?= htmlspecialchars($request['item_name'])?></td>
                                 <td><?= htmlspecialchars($request['quantity'])?></td>
-                                <!--Month ##-->
-                                <td><?= strtoupper(date('M d', strtotime($request['date'])))?></td>
+                                <!--Month ##, ####-->
+                                <td><?= date('M d, Y', strtotime($request['date']))?></td>
                                 <!--##:##-##:##-->
                                 <td>
                                     <?php [$start, $end] = explode('-', $request['timeslot']); ?>
