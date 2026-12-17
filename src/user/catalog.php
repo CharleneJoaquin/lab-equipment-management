@@ -139,22 +139,25 @@ if (!isset($_SESSION["email"])) {
                     </div>
                 </section>
  
-                <!-- rquest on the right-->
+                <!-- request on the right-->
                 <aside class="request-list">
-                    <h3>Request List</h3>
-                    <p class="muted">Items you picked</p>
+                    <form method="post" action="#">
+                        <h3>Request List</h3>
+                        <p class="muted">Items you picked</p>
  
-                    <ul>
-                        <li>sample item 1 <span>x1</span></li>
-                        <li>sample item 4 <span>x2</span></li>
-                    </ul>
+                        <ul>
+                            <li>sample item 1 <span>x1</span></li>
+                            <li>sample item 4 <span>x2</span></li>
+                            <label for="time_slot">Choose a time from 08:00 to 20:00 at increments of 30 mins for your reservation:</label>
+                            <input type="time" id="time_slot" name="time_slot" min="08:00" max="20:00" value="08:00" step="1800" required/>
+                        </ul>
  
-                    <label for="purpose">Purpose</label>
-                    <textarea id="purpose" rows="4" placeholder="What is this for?"></textarea>
+                        <label for="purpose">Purpose</label>
+                        <textarea id="purpose" rows="4" placeholder="What is this for?"></textarea>
  
-                    <a href="#" class="button">Submit request</a>
+                        <button type="submit" class="button">Submit request</button>
+                    </form>
                 </aside>
- 
             </div>
         </main>
     </div>
