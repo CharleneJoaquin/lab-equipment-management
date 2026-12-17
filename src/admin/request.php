@@ -6,43 +6,77 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
 require __DIR__ . '/../php/connect.php';
 
 // Handle request actions (approve, reject, checkout, cancel, returned, completed)
+$actionError = null;
 if (isset($_POST['action'], $_POST['request_id'])) {
     $requestId = (int) $_POST['request_id'];
     $action = $_POST['action'];
 
-    $newStatus = match ($action) {
-        'approve' => 'Approved',
-        'reject' => 'Rejected',
-        'checkout' => 'Active',
-        'cancel' => 'Cancelled',
-        'returned' => 'Completed',
-        'completed' => 'Completed',
-        default => null,
-    };
+    $transitions = [
+        'approve' => [['Pending'], 'Approved'],
+        'reject' => [['Pending'], 'Rejected'],
+        'checkout' => [['Approved'], 'Active'],
+        'cancel' => [['Approved'], 'Cancelled'],
+        'returned' => [['Active', 'Overdue'], 'Completed'],
+        'completed' => [['Under Maintenance'], 'Completed'],
+    ];
 
-    if ($newStatus !== null && isset($_SESSION['admin_id'])) {
-        $stmt = $conn->prepare(
-            "INSERT INTO request_status
-             (request_id, status_sequence, admin_id, request_status)
-             VALUES (?, (
-                 SELECT COALESCE(MAX(rs.status_sequence), 0) + 1
-                 FROM request_status rs
-                 WHERE rs.request_id = ?
-             ), ?, ?)"
+    if ($requestId < 1 || !isset($transitions[$action])) {
+        $actionError = 'Invalid request action.';
+    } else {
+        $adminId = $_SESSION['admin_id'] ?? null;
+        if ($adminId === null && isset($_SESSION['email'])) {
+            $adminStmt = $conn->prepare("SELECT admin_id FROM admin WHERE email = ?");
+            $adminStmt->bind_param('s', $_SESSION['email']);
+            if ($adminStmt->execute()) {
+                $admin = $adminStmt->get_result()->fetch_assoc();
+                $adminId = $admin['admin_id'] ?? null;
+                if ($adminId !== null) {
+                    $_SESSION['admin_id'] = (int) $adminId;
+                }
+            }
+        }
 
-        );
+        if ($adminId === null) {
+            $actionError = 'Could not identify the signed-in administrator. Please sign out and sign in again.';
+        } else {
+            [$allowedStatuses, $newStatus] = $transitions[$action];
+            $statusStmt = $conn->prepare(
+                "SELECT request_status FROM current_request_status WHERE request_id = ?"
+            );
+            $statusStmt->bind_param('i', $requestId);
 
-        $stmt->bind_param(
-            'iiis',
-            $requestId,
-            $requestId,
-            $_SESSION['admin_id'],
-            $newStatus
-        );
+            if (!$statusStmt->execute()) {
+                $actionError = 'Could not check the current request status.';
+            } else {
+                $current = $statusStmt->get_result()->fetch_assoc();
+                if (!$current || !in_array($current['request_status'], $allowedStatuses, true)) {
+                    $actionError = "This action is not available for the request's current status.";
+                } else {
+                    $sequenceStmt = $conn->prepare(
+                        "SELECT COALESCE(MAX(status_sequence), 0) + 1 AS next_sequence
+                         FROM request_status WHERE request_id = ?"
+                    );
+                    $sequenceStmt->bind_param('i', $requestId);
 
-        if ($stmt->execute()) {
-            header("Location: request.php");
-            exit();
+                    if (!$sequenceStmt->execute()) {
+                        $actionError = 'Could not prepare the request status update.';
+                    } else {
+                        $nextSequence = (int) $sequenceStmt->get_result()->fetch_assoc()['next_sequence'];
+                        $insertStmt = $conn->prepare(
+                            "INSERT INTO request_status
+                             (request_id, status_sequence, admin_id, request_status)
+                             VALUES (?, ?, ?, ?)"
+                        );
+                        $insertStmt->bind_param('iiis', $requestId, $nextSequence, $adminId, $newStatus);
+
+                        if ($insertStmt->execute()) {
+                            header('Location: request.php');
+                            exit();
+                        }
+                        $actionError = 'Could not save the request status update: ' . $insertStmt->error;
+                    }
+                }
+            }
         }
     }
 }
@@ -122,6 +156,9 @@ if (!$requests) {
                     <p class="muted">Review and manage borrow requests.</p>
                 </div>
             </div>
+            <?php if ($actionError !== null): ?>
+                <p role="alert"><?= htmlspecialchars($actionError) ?></p>
+            <?php endif; ?>
 
             <!-- filters -->
             <form class="filters">
