@@ -219,6 +219,14 @@ body {
     flex-direction: column;
 }
 
+/*icon above dashboard statistics card number (home page)*/
+.stat svg {
+    width: 20px;
+    height: 20px;
+    color: var(--text);
+    margin-bottom: 8px;
+}
+
 .stat strong {
     font-size: 28px;
 }

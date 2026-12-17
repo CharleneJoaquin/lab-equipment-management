@@ -6,6 +6,7 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
 require __DIR__ . '/../php/connect.php';
 
 $requests = $conn->query("SELECT * FROM request_details ORDER BY request_id DESC LIMIT 5")->fetch_all(MYSQLI_ASSOC);
+$stats = $conn->query("SELECT * FROM dashboard_stats")->fetch_assoc();
 ?>
 
 <!DOCTYPE html>
@@ -71,26 +72,30 @@ $requests = $conn->query("SELECT * FROM request_details ORDER BY request_id DESC
             <div class="page-head">
                 <div>
                     <h2>Overview</h2>
-                    <p class="muted">you have 2 pending approvals</p>
+                    <p class="muted">You have <?= $stats['pending'] ?> pending approval.<?= $stats['pending'] == 1 ? '' : 's' ?></p>
                 </div>
             </div>
  
         
             <section class="stats">
                 <div class="stat">
-                    <strong>1</strong>
+                    <i data-lucide="clipboard-list"></i>
+                    <strong><?= $stats['active'] ?></strong>
                     <span>Active</span>
                 </div>
                 <div class="stat">
-                    <strong>2</strong>
+                    <i data-lucide="clock-3"></i>
+                    <strong><?= $stats['pending'] ?></strong>
                     <span>Pending</span>
                 </div>
                 <div class="stat">
-                    <strong>3</strong>
+                    <i data-lucide="circle-alert"></i>
+                    <strong><?= $stats['overdue'] ?></strong>
                     <span>Overdue</span>
                 </div>
                 <div class="stat">
-                    <strong>0</strong>
+                    <i data-lucide="wrench"></i>
+                    <strong><?= $stats['under_maintenance'] ?></strong>
                     <span>Under Maintenance</span>
                 </div>
             </section>
@@ -104,63 +109,73 @@ $requests = $conn->query("SELECT * FROM request_details ORDER BY request_id DESC
               
                 <div class="table-box">
                 <table>
-                  <thead>
-                    <tr>
-                      <th>ID</th>
-                      <th>Requester</th>
-                      <th>Equipment</th>
-                      <th>Qty</th>
-                      <th>Date</th>
-                      <th>Time</th>
-                      <th>Purpose</th>
-                      <th>Status</th>
-                      <th>Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>###</td>
-                      <td>Juan Dela Cruz</td>
-                      <td>sample</td>
-                      <td>5</td>
-                      <td>Dec 7</td>
-                      <td>9:00–10:30</td>
-                      <td>yoyo</td>
-                      <td><span class="status pending">Pending</span></td>
-                      <td>
-                        <a href="#" class="button-approve">Approve</a>
-                        <a href="#" class="button-reject">Reject</a>
-                      </td>
-                    </tr>
-                    <tr>
-                    <td>###</td>
-                    <td>Juan Dela Cruz</td>
-                    <td>sample</td>
-                    <td>5</td>
-                    <td>Dec 7</td>
-                    <td>9:00–10:30</td>
-                    <td>yoyo</td>
-                      <td><span class="status approved">Approved</span></td>
-                      <td>
-                        <a href="#" class="button-checkout">Check Out</a>
-                        <a href="#" class="button-cancel">Cancel</a>
-                      </td>
-                    </tr>
-                    <tr>
-                    <td>###</td>
-                    <td>Juan Dela Cruz</td>
-                    <td>sample</td>
-                    <td>5</td>
-                    <td>Dec 7</td>
-                    <td>9:00–10:30</td>
-                    <td>yoyo</td>
-                      <td><span class="status rejected">Rejected</span></td>
-                      <td>—</td>
-                    </tr>
-                  </tbody>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Requester</th>
+                            <th>Equipment</th>
+                            <th>Qty</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Purpose</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($requests as $request): ?>
+                            <tr>
+                                <td><?= htmlspecialchars($request['request_id'])?></td>
+                                <td>
+                                    <?= htmlspecialchars($request['full_name'])?>
+                                    <?php if ($request['account_status'] === 'Suspended'): ?>
+                                        <span class="suspended-tag">Suspended</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td><?= htmlspecialchars($request['item_name'])?></td>
+                                <td><?= htmlspecialchars($request['quantity'])?></td>
+                                <!--Month ##-->
+                                <td><?= strtoupper(date('M d', strtotime($request['date'])))?></td>
+                                <!--##:##-##:##-->
+                                <td>
+                                    <?php [$start, $end] = explode('-', $request['timeslot']); ?>
+                                    <?= date('G:i', strtotime($start))?>-<?= date('G:i', strtotime($end))?>
+                                </td>
+                                <td><?= htmlspecialchars($request['purpose'])?></td>
+                                <td>
+                                    <!--different classes per status (Under Maintenance would be under-maintenance) | used for styling different status tags-->
+                                    <span class="status <?= strtolower(str_replace(' ', '-', $request['request_status']))?>">
+                                        <?= htmlspecialchars($request['request_status'])?>
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="actions">
+                                        <?php if ($request['request_status'] === 'Pending'): ?>
+                                            <button type="button" class="button-approve">Approve</button>
+                                            <button type="button" class="button-reject">Reject</button>
+                                        <?php elseif ($request['request_status'] === 'Approved'): ?>
+                                            <button type="button" class="button-checkout">Check Out</button>
+                                            <button type="button" class="button-cancel">Cancel</button>
+                                        <?php elseif (in_array($request['request_status'], ['Active', 'Overdue'])): ?>
+                                            <button type="button" class="button-returned">Mark Returned</button>
+                                        <?php elseif ($request['request_status'] === 'Under Maintenance'): ?>
+                                            <button type="button" class="button-completed">Mark Completed</button>
+                                        <?php endif; ?>
+                                    </div>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+
+                        <?php if (empty($requests)): ?>
+                            <tr>
+                                <td colspan="9">No requests found.</td>
+                            </tr>
+                        <?php endif; ?>
+                    </tbody>
                 </table>
                 </div>
-              </section>
+            </section>
  
         </main>
     </div>
