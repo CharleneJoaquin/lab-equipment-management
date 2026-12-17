@@ -70,3 +70,62 @@ button, input, select, textarea {
     white-space: nowrap;
     cursor: pointer;
 }
+
+/*table general layout*/
+.table-box {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--rounding-medium);
+    overflow-x: auto;
+}
+
+.table-box table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.table-box th {
+    background: var(--maroon-hover);
+    color: var(--maroon);
+    text-align: left;
+    font-size: 12px;
+    text-transform: uppercase;
+    padding: 10px 12px;
+    white-space: nowrap;
+}
+
+.table-box td {
+    padding: 10px 12px;
+    border-top: 1px solid #ddd;
+    white-space: nowrap;
+}
+
+.table-box th:last-child,
+.table-box td:last-child {
+    width: 1%;
+}
+
+/*status tags*/
+.status {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/*request status*/
+.status.pending   { background: var(--yellow-muted); color: var(--yellow); }
+.status.approved  { background: var(--green-muted);  color: var(--green); }
+.status.rejected  { background: var(--red-muted);    color: var(--red); }
+.status.active,
+.status.returned  { background: var(--blue-muted);   color: var(--blue); }
+.status.overdue   { background: var(--red-muted);    color: var(--red); }
+.status.under-maintenance { background: var(--red-muted); color: var(--maroon); }
+.status.completed,
+.status.cancelled { background: #eeeeee;             color: var(--text-muted); }
+
+/*user account status*/
+.status.user-active { background: var(--green-muted); color: var(--green); }
+.status.suspended   { background: var(--red-muted);   color: var(--red); }
