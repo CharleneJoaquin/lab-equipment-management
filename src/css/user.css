@@ -146,11 +146,17 @@
 
 .profile-page .table-box th,
 .profile-page .table-box td {
-    padding: 6px 8px;
+    padding: 6px 30px;
 }
 
 .profile-page .table-box th {
     font-size: 11px;
+}
+
+.profile-page .table-box i,
+.profile-page .table-box svg {
+    width: 18px;
+    height: 18px;
 }
 
 .table-body-profile tr:nth-child(2) td {
