@@ -193,6 +193,7 @@ $items = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 $result = $conn->query("SELECT DISTINCT category FROM item WHERE is_archived = FALSE ORDER BY category");
 $categories = array_column($result->fetch_all(MYSQLI_ASSOC), 'category');
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>

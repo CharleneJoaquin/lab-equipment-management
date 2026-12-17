@@ -5,7 +5,56 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
 }
 require __DIR__ . '/../php/connect.php';
 
-$requests = $conn->query("SELECT * FROM request_details ORDER BY request_id")->fetch_all(MYSQLI_ASSOC);
+// Handle request actions (approve, reject, checkout, cancel, returned, completed)
+if (isset($_POST['action'], $_POST['request_id'])) {
+    $requestId = (int) $_POST['request_id'];
+    $action = $_POST['action'];
+
+    $newStatus = match ($action) {
+        'approve' => 'Approved',
+        'reject' => 'Rejected',
+        'checkout' => 'Active',
+        'cancel' => 'Cancelled',
+        'returned' => 'Completed',
+        'completed' => 'Completed',
+        default => null,
+    };
+
+    if ($newStatus !== null && isset($_SESSION['admin_id'])) {
+        $stmt = $conn->prepare(
+            "INSERT INTO request_status
+             (request_id, status_sequence, admin_id, request_status)
+             VALUES (?, (
+                 SELECT COALESCE(MAX(rs.status_sequence), 0) + 1
+                 FROM request_status rs
+                 WHERE rs.request_id = ?
+             ), ?, ?)"
+
+        );
+
+        $stmt->bind_param(
+            'iiis',
+            $requestId,
+            $requestId,
+            $_SESSION['admin_id'],
+            $newStatus
+        );
+
+        if ($stmt->execute()) {
+            header("Location: request.php");
+            exit();
+        }
+    }
+}
+
+// Fetch all requests with the latest status and user details
+$requests = $conn->query(
+    "SELECT * FROM request_details ORDER BY request_id"
+)->fetch_all(MYSQLI_ASSOC);
+
+if (!$requests) {
+    $requests = [];
+}
 ?>
 
 <!DOCTYPE html>
@@ -153,19 +202,28 @@ $requests = $conn->query("SELECT * FROM request_details ORDER BY request_id")->f
                                 </td>
 
                                 <td>
-                                    <div class="actions">
-                                        <?php if ($request['request_status'] === 'Pending'): ?>
-                                            <button type="button" class="button-approve">Approve</button>
-                                            <button type="button" class="button-reject">Reject</button>
-                                        <?php elseif ($request['request_status'] === 'Approved'): ?>
-                                            <button type="button" class="button-checkout">Check Out</button>
-                                            <button type="button" class="button-cancel">Cancel</button>
-                                        <?php elseif (in_array($request['request_status'], ['Active', 'Overdue'])): ?>
-                                            <button type="button" class="button-returned">Mark Returned</button>
-                                        <?php elseif ($request['request_status'] === 'Under Maintenance'): ?>
-                                            <button type="button" class="button-completed">Mark Completed</button>
-                                        <?php endif; ?>
-                                    </div>
+                                    <form method="POST" action="../admin/request.php">
+                                        <input type="hidden" name="request_id" value="<?= htmlspecialchars($request['request_id']) ?>">
+                                        <div class="actions">
+                                            <?php if ($request['request_status'] === 'Pending'): ?>
+                                                <button type="submit" class="button-approve" name="action" value="approve">
+                                                    Approve</button>
+                                                <button type="submit" class="button-reject" name="action" value="reject">
+                                                    Reject</button>
+                                            <?php elseif ($request['request_status'] === 'Approved'): ?>
+                                                <button type="submit" class="button-checkout" name="action" value="checkout">
+                                                    Check Out</button>
+                                                <button type="submit" class="button-cancel" name="action" value="cancel">
+                                                    Cancel</button>
+                                            <?php elseif (in_array($request['request_status'], ['Active', 'Overdue'])): ?>
+                                                <button type="submit" class="button-returned" name="action" value="returned">
+                                                    Mark Returned</button>
+                                            <?php elseif ($request['request_status'] === 'Under Maintenance'): ?>
+                                                <button type="submit" class="button-completed" name="action" value="completed">
+                                                    Mark Completed</button>
+                                            <?php endif; ?>
+                                        </div>
+                                    </form>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

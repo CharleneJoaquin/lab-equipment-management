@@ -144,7 +144,7 @@ if(isset($_POST['signIn'])){
 
    //checks admin
    $stmt = $conn->prepare(
-       "SELECT first_name, last_name, password FROM admin WHERE email = ? LIMIT 1"
+       "SELECT admin_id, first_name, last_name, password FROM admin WHERE email = ? LIMIT 1"
    );
    if ($stmt === false) {
        echo "Database error: " . $conn->error;
@@ -161,6 +161,7 @@ if(isset($_POST['signIn'])){
        session_start();
        $_SESSION["email"] = $email;
        $_SESSION["role"] = "admin";
+       $_SESSION["admin_id"] = $admin["admin_id"];
        $_SESSION["name"] = $admin["first_name"] . " " . $admin["last_name"];
        header("Location: ../admin/homepage.php");
        exit();
