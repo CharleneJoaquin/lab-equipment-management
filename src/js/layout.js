@@ -24,12 +24,15 @@ function initializePage() {
         lucide.createIcons();
     }
 
-    //initialize sidebar, user menu, add equipment panel, and tracking fields
+    //initialize sidebar and user menu 
     setUpSidebar();
     setUpUserMenu();
+    //initialize add equipment panel and tracking fields in admin_add_equipment
     setUpAddEquipmentPanel();
     setUpTrackingFields();
-    updateReservationDateMin()
+    //updates appropriate input fields in user catalog.php for reservation date and time
+    updateReservationDateMin();
+    updateEndTime();
 }
 
 if (document.readyState === "loading") {
@@ -124,4 +127,19 @@ function updateReservationDateMin() {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     reqDateInput.min = tomorrow.toISOString().split("T")[0];
+}
+
+// Updates the end time input based on the selected start time to ensure it is at least 30 minutes later and within the allowed range
+function updateEndTime() {
+    const startTimeInput = document.getElementById("time_start");
+    const endTimeInput = document.getElementById("time_end");
+    if (!startTimeInput || !endTimeInput) return;
+    
+    const startTime = startTimeInput.value;
+    if (startTime) {
+        const [hours, minutes] = startTime.split(":").map(Number);
+        const endDate = new Date();
+        endDate.setHours(hours, minutes + 30); // Add 30 minutes
+        endTimeInput.min = endDate.toTimeString().slice(0, 5);
+    }
 }
