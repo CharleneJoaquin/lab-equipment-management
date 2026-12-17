@@ -116,16 +116,16 @@ button, input, select, textarea {
 }
 
 /*request status*/
-.status.pending   { background: var(--yellow-muted); color: var(--yellow); }
-.status.approved  { background: var(--green-muted);  color: var(--green); }
-.status.rejected  { background: var(--red-muted);    color: var(--red); }
+.status.pending { background: var(--yellow-muted); color: var(--yellow); }
+.status.approved { background: var(--green-muted); color: var(--green); }
 .status.active,
-.status.returned  { background: var(--blue-muted);   color: var(--blue); }
-.status.overdue   { background: var(--red-muted);    color: var(--red); }
+.status.returned { background: var(--blue-muted); color: var(--blue); }
+.status.overdue { background: var(--red-muted); color: var(--red); }
 .status.under-maintenance { background: var(--red-muted); color: var(--maroon); }
 .status.completed,
-.status.cancelled { background: #eeeeee;             color: var(--text-muted); }
+.status.cancelled, 
+.status.rejected { background: #eeeeee; color: var(--text-muted); }
 
 /*user account status*/
 .status.user-active { background: var(--green-muted); color: var(--green); }
-.status.suspended   { background: var(--red-muted);   color: var(--red); }
+.status.suspended { background: var(--red-muted); color: var(--red); }

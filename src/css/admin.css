@@ -109,7 +109,7 @@
     height: 18px;
 }
 
-.icon-button:hover        { background: var(--maroon-hover); color: var(--maroon); }
+.icon-button:hover { background: var(--maroon-hover); color: var(--maroon); }
 .icon-button.delete:hover { background: var(--red-muted);    color: var(--red); }
 
 /*tracking type (serialized or by count)*/
