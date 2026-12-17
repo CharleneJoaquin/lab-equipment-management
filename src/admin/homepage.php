@@ -104,7 +104,7 @@ $stats = $conn->query("SELECT * FROM dashboard_stats")->fetch_assoc();
             <section>
                 <div class="section-head">
                   <h3>Recent Requests</h3>
-                  <a href="#">see all</a>
+                  <a href="request.php">see all</a>
                 </div>
               
                 <div class="table-box">
