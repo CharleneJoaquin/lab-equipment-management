@@ -30,9 +30,6 @@ function initializePage() {
     //initialize add equipment panel and tracking fields in admin_add_equipment
     setUpAddEquipmentPanel();
     setUpTrackingFields();
-    //updates appropriate input fields in user catalog.php for reservation date and time
-    updateReservationDateMin();
-    updateEndTime();
 }
 
 if (document.readyState === "loading") {
@@ -117,29 +114,4 @@ function setUpTrackingFields() {
 
     trackingType.addEventListener("change", updateFields);
     updateFields();
-}
-
-// Updates the minimum date for the reservation date input to be at least 1 day later than today
-function updateReservationDateMin() {
-    const reqDateInput = document.getElementById("req_date");
-    if (!reqDateInput) return;
-
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    reqDateInput.min = tomorrow.toISOString().split("T")[0];
-}
-
-// Updates the end time input based on the selected start time to ensure it is at least 30 minutes later and within the allowed range
-function updateEndTime() {
-    const startTimeInput = document.getElementById("time_start");
-    const endTimeInput = document.getElementById("time_end");
-    if (!startTimeInput || !endTimeInput) return;
-    
-    const startTime = startTimeInput.value;
-    if (startTime) {
-        const [hours, minutes] = startTime.split(":").map(Number);
-        const endDate = new Date();
-        endDate.setHours(hours, minutes + 30); // Add 30 minutes
-        endTimeInput.min = endDate.toTimeString().slice(0, 5);
-    }
 }

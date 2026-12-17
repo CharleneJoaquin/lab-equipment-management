@@ -69,8 +69,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_request'])) {
     $date_obj = DateTime::createFromFormat('Y-m-d', $date);
     if ($date_obj === false || $date_obj->format('Y-m-d') !== $date) {
         $errors[] = "Please choose a valid date.";
-    } elseif ($date < date('Y-m-d')) {
-        $errors[] = "The date can't be in the past.";
+    } elseif ($date <= date('Y-m-d')) {
+        $errors[] = "The date must be a future date.";
     }
 
     if (!preg_match('/^\d{2}:\d{2}$/', $start) || !preg_match('/^\d{2}:\d{2}$/', $end)) {
