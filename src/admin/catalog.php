@@ -155,7 +155,7 @@ $categories = $conn->query("SELECT DISTINCT category FROM item_availability ORDE
                                 <td>
                                     <div class="actions">
                                         <a href="#" class="icon-button" title="Edit" aria-label="Edit"><i data-lucide="pencil"></i></a>
-                                        <a href="#" class="icon-button delete" title="Delete" aria-label="Delete"><i data-lucide="trash-2"></i></a>
+                                        <a href="#" class="icon-button delete" title="Delete" aria-label="Delete" data-confirm="Delete this equipment? This cannot be undone."><i data-lucide="trash-2"></i></a>
                                     </div>
                                 </td>
                             </tr>
@@ -175,6 +175,8 @@ $categories = $conn->query("SELECT DISTINCT category FROM item_availability ORDE
 
     <!--for icons-->
     <script src="https://unpkg.com/lucide@0.469.0"></script>
+    <!--for confirm pop up-->
+    <script src="../js/confirmation.js?v=<?= filemtime(__DIR__ . '/../js/confirmation.js') ?>"></script>
 </body>
 </html>
  
