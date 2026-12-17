@@ -145,8 +145,8 @@ $requests = $conn->query("SELECT * FROM request_details ORDER BY request_id")->f
                                     <?= date('G:i', strtotime($start))?>-<?= date('G:i', strtotime($end))?>
                                 </td>
                                 <td><?= htmlspecialchars($request['purpose'])?></td>
-                                <!--different classes per status (Under Maintenance would be under-maintenance)-->
                                 <td>
+                                    <!--different classes per status (Under Maintenance would be under-maintenance) | used for styling different status tags-->
                                     <span class="status <?= strtolower(str_replace(' ', '-', $request['request_status']))?>">
                                         <?= htmlspecialchars($request['request_status'])?>
                                     </span>

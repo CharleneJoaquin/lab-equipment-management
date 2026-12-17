@@ -3,6 +3,9 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
     header("Location: ../index.php");
     exit();
 }
+require __DIR__ . '/../php/connect.php';
+
+$requests = $conn->query("SELECT * FROM request_details ORDER BY request_id DESC LIMIT 5")->fetch_all(MYSQLI_ASSOC);
 ?>
 
 <!DOCTYPE html>
@@ -99,7 +102,8 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
                   <a href="#">see all</a>
                 </div>
               
-                <table class="requests-table">
+                <div class="table-box">
+                <table>
                   <thead>
                     <tr>
                       <th>ID</th>
@@ -155,6 +159,7 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
                     </tr>
                   </tbody>
                 </table>
+                </div>
               </section>
  
         </main>

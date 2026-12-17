@@ -124,7 +124,7 @@ $categories = $conn->query("SELECT DISTINCT category FROM item_availability ORDE
  
             <!-- table -->
             <div class="table-box">
-                <table class="admin-table">
+                <table>
                     <thead>
                         <tr>
                             <th>ID</th>

@@ -64,7 +64,7 @@ if (!isset($_SESSION["email"])) {
             <p class="muted">List of the current and past requests you have.</p>
  
             <div class="table-box">
-                <table class="requests-table">
+                <table>
                     <thead>
                         <tr>
                             <th>Equipment</th>

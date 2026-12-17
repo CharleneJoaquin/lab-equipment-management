@@ -108,7 +108,7 @@ $users = $conn->query("SELECT * FROM user_request_counts ORDER BY user_id")->fet
  
             <!-- table -->
             <div class="table-box">
-                <table class="admin-table">
+                <table>
                     <thead>
                         <tr>
                             <th>ID</th>
