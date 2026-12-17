@@ -3,6 +3,12 @@ if (!isset($_SESSION["email"])) {
     header("Location: ../index.php");
     exit();
 }
+require __DIR__ . '/../php/connect.php';
+
+$statement = $conn->prepare("SELECT * FROM my_request_details WHERE email = ? ORDER BY request_id DESC");
+$statement->bind_param("s", $_SESSION['email']);
+$statement->execute();
+$requests = $statement->get_result()->fetch_all(MYSQLI_ASSOC);
 ?>
 
 <!DOCTYPE html>
@@ -78,42 +84,39 @@ if (!isset($_SESSION["email"])) {
                     </thead>
 
                     <tbody>
-                        <tr>
-                            <td>sample item 1</td>
-                            <td>1</td>
-                            <td>Dec 15, 2026</td>
-                            <td>9:00 - 10:00 AM</td>
-                            <td><span class="status pending">Pending</span></td>
-                            <td>-</td>
-                            <td><a href="#" class="button cancel">Cancel</a></td>
-                        </tr>
-                        <tr>
-                            <td>sample item 4</td>
-                            <td>2</td>
-                            <td>Dec 16, 2026</td>
-                            <td>1:00 - 3:00 PM</td>
-                            <td><span class="status approved">Approved</span></td>
-                            <td>-</td>
-                            <td><a href="#" class="button cancel">Cancel</a></td>
-                        </tr>
-                        <tr>
-                            <td>sample item 2</td>
-                            <td>1</td>
-                            <td>Dec 10, 2026</td>
-                            <td>10:00 - 11:00 AM</td>
-                            <td><span class="status rejected">Rejected</span></td>
-                            <td>Not available that day</td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <td>sample item 7</td>
-                            <td>1</td>
-                            <td>Dec 05, 2026</td>
-                            <td>2:00 - 4:00 PM</td>
-                            <td><span class="status returned">Returned</span></td>
-                            <td>-</td>
-                            <td></td>
-                        </tr>
+                        <?php foreach ($requests as $request): ?>
+                            <tr>
+                                <td><?= htmlspecialchars($request['item_name'])?></td>
+                                <td><?= htmlspecialchars($request['quantity'])?></td>
+                                <!--Month ##, ####-->
+                                <td><?= date('M d, Y', strtotime($request['date']))?></td>
+                                <!--##:##-##:##-->
+                                <td>
+                                    <?php [$start, $end] = explode('-', $request['timeslot']); ?>
+                                    <?= date('G:i', strtotime($start))?>-<?= date('G:i', strtotime($end))?>
+                                </td>
+                                <td>
+                                    <!--different classes per status (Under Maintenance would be under-maintenance) | used for styling different status tags-->
+                                    <span class="status <?= strtolower(str_replace(' ', '-', $request['request_status']))?>">
+                                        <?= htmlspecialchars($request['request_status'])?>
+                                    </span>
+                                </td>
+                                <!--"-" if no remark from admin-->
+                                <td><?= htmlspecialchars($request['remark'] ?? '-')?></td>
+                                <td>
+                                    <!--cancel only when status is pending or approved-->
+                                    <?php if (in_array($request['request_status'], ['Pending', 'Approved'])): ?>
+                                        <a href="#" class="button cancel">Cancel</a>
+                                    <?php endif; ?>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+
+                        <?php if (empty($requests)): ?>
+                            <tr>
+                                <td colspan="7">You have no requests yet.</td>
+                            </tr>
+                        <?php endif; ?>
                     </tbody>
                 </table>
             </div>
