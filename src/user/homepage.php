@@ -3,6 +3,14 @@ if (!isset($_SESSION["email"])) {
     header("Location: ../index.php");
     exit();
 }
+require __DIR__ . '/../php/connect.php';
+
+$statement = $conn->prepare("SELECT * FROM user_request_counts WHERE email = ?");
+$statement->bind_param("s", $_SESSION['email']);
+$statement->execute();
+$stats = $statement->get_result()->fetch_assoc() ?? ['active' => 0, 'pending' => 0, 'completed' => 0, 'overdue' => 0];
+
+$items = $conn->query("SELECT * FROM item_availability WHERE is_archived = FALSE AND available > 0 ORDER BY item_name LIMIT 4")->fetch_all(MYSQLI_ASSOC);
 ?>
 
 <!DOCTYPE html>
@@ -63,26 +71,30 @@ if (!isset($_SESSION["email"])) {
             <div class="page-head">
                 <div>
                     <h2>Welcome back!</h2>
-                    <p class="muted">Here is what's going on with your requests.</p>
+                    <p class="muted">You have <?= $stats['pending'] ?> pending request<?= $stats['pending'] == 1 ? '' : 's' ?>.</p>
                 </div>
                 <a href="request.php" class="button">+ New request</a>
             </div>
 
             <section class="stats">
                 <div class="stat">
-                    <strong>1</strong>
+                    <i data-lucide="clipboard-list"></i>
+                    <strong><?= $stats['active'] ?></strong>
                     <span>Active</span>
                 </div>
                 <div class="stat">
-                    <strong>2</strong>
+                    <i data-lucide="clock-3"></i>
+                    <strong><?= $stats['pending'] ?></strong>
                     <span>Pending</span>
                 </div>
                 <div class="stat">
-                    <strong>3</strong>
+                    <i data-lucide="circle-check"></i>
+                    <strong><?= $stats['completed'] ?></strong>
                     <span>Completed</span>
                 </div>
                 <div class="stat">
-                    <strong>0</strong>
+                    <i data-lucide="circle-alert"></i>
+                    <strong><?= $stats['overdue'] ?></strong>
                     <span>Overdue</span>
                 </div>
             </section>
@@ -95,30 +107,19 @@ if (!isset($_SESSION["email"])) {
                 </div>
  
                 <div class="equipment-list">
-                    <div class="item">
-                        <h4>sample</h4>
-                        <p class="muted">category, location</p>
-                        <p>1 available</p>
-                        <a href="request.php" class="button">Request</a>
-                    </div>
-                    <div class="item">
-                        <h4>sample</h4>
-                        <p class="muted">category, location</p>
-                        <p>1 available</p>
-                        <a href="request.php" class="button">Request</a>
-                    </div>
-                    <div class="item">
-                        <h4>sample</h4>
-                        <p class="muted">category, location</p>
-                        <p>1 available</p>
-                        <a href="request.php" class="button">Request</a>
-                    </div>
-                    <div class="item">
-                        <h4>sample</h4>
-                        <p class="muted">category, location</p>
-                        <p>1 available</p>
-                        <a href="request.php" class="button">Request</a>
-                    </div>
+                    <?php foreach ($items as $item): ?>
+                        <div class="item">
+                            <h4><?= htmlspecialchars($item['item_name'])?></h4>
+                            <p class="muted"><?= htmlspecialchars($item['category'])?>, <?= htmlspecialchars($item['location'])?></p>
+                            <p><?= (int)$item['available'] ?> available</p>
+                            <!--adds the item to the request list in the catalog-->
+                            <a href="catalog.php?add=<?= (int)$item['item_id'] ?>" class="button">Request</a>
+                        </div>
+                    <?php endforeach; ?>
+
+                    <?php if (empty($items)): ?>
+                        <p class="muted">No equipment available at the moment.</p>
+                    <?php endif; ?>
                 </div>
             </section>
         </main>

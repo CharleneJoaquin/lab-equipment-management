@@ -176,7 +176,7 @@ JOIN item ON item.item_id = request.item_id
 JOIN timeslot ON timeslot.timeslot_id = request.timeslot_id
 JOIN current_request_status ON current_request_status.request_id = request.request_id;
 
--- USER PROFILES PAGE (ADMIN)
+-- USER PROFILES PAGE (ADMIN) and HOME PAGE (USER)
 -- count of request status per user
 CREATE OR REPLACE VIEW user_request_counts AS
 SELECT regular_user.user_id, regular_user.first_name, regular_user.last_name, regular_user.email, regular_user.account_status,
