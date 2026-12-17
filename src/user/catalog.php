@@ -307,33 +307,7 @@ $categories = array_column($result->fetch_all(MYSQLI_ASSOC), 'category');
                         </div>
                     <?php endforeach; ?>
                 </section>
- 
-                <!-- request on the right-->
-                <aside class="request-list">
-                    <form method="post" action="#">
-                        <h3>Request List</h3>
-                        <p class="muted">Items you picked</p>
- 
-                        <ul>
-                            <li>sample item 1 <span>x1</span></li>
-                            <li>sample item 4 <span>x2</span></li>
-                            <li>Choose a date atleast 1 day later and time from 08:00 to 20:00 at increments of 30 mins for your reservation:</li>
-                            <label for="req_date">Date:</label>
-                            <input type="date" id="req_date" name="req_date" required/>
-                            <label for="time_start">Time Start:</label>
-                            <input type="time" id="time_start" name="time_start" min="08:00" max="19:30" value="08:00" step="1800" required/>
-                            <label for="time_end">Time End:</label>
-                            <input type="time" id="time_end" name="time_end" min="08:30" max="20:00" value="20:00" step="1800" required/>
-                            <li></li>
-                        </ul>
- 
-                        <label for="purpose">Purpose</label>
-                        <textarea id="purpose" rows="4" placeholder="What is this for?"></textarea>
- 
-                        <button type="submit" class="button">Submit request</button>
-                    </form>
-                </aside>
-                <!-- request list-->
+    <!-- request on the right-->
     <aside class="request-list">
         <form method="post" action="catalog.php">
             <h3>Request List</h3>
