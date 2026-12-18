@@ -89,8 +89,63 @@ $requests = $conn->query(
 if (!$requests) {
     $requests = [];
 }
-?>
+// read filters
+$statuses = ['Pending', 'Confirmed', 'Rejected', 'Cancelled', 'Active', 'Overdue', 'Completed'];
+$request_id = trim($_GET['request_id'] ?? '');
+$requester  = trim($_GET['requester'] ?? '');
+$equipment  = trim($_GET['equipment'] ?? '');
+$date       = trim($_GET['date'] ?? '');
+$status     = $_GET['status'] ?? 'All';
 
+if ($status !== 'All' && !in_array($status, $statuses, true)) {
+    $status = 'All';
+}
+$date_obj = DateTime::createFromFormat('Y-m-d', $date);
+if ($date_obj === false || $date_obj->format('Y-m-d') !== $date) {
+    $date = '';
+}
+$request_id_value = filter_var($request_id, FILTER_VALIDATE_INT);
+
+$sql    = "SELECT * FROM request_details WHERE 1 = 1";
+$types  = "";
+$params = [];
+
+if ($request_id !== '' && $request_id_value !== false) {
+    $sql .= " AND request_id = ?";
+    $types   .= "i";
+    $params[] = $request_id_value;
+}
+if ($requester !== '') {
+    $sql .= " AND full_name LIKE ?";
+    $types   .= "s";
+    $params[] = "%$requester%";
+}
+if ($equipment !== '') {
+    $sql .= " AND item_name LIKE ?";
+    $types   .= "s";
+    $params[] = "%$equipment%";
+}
+if ($date !== '') {
+    $sql .= " AND `date` = ?";
+    $types   .= "s";
+    $params[] = $date;
+}
+if ($status !== 'All') {
+    $sql .= " AND request_status = ?";
+    $types   .= "s";
+    $params[] = $status;
+}
+$sql .= " ORDER BY request_id";
+
+$stmt = $conn->prepare($sql);
+if ($types !== "") {
+    $stmt->bind_param($types, ...$params);
+}
+$stmt->execute();
+$requests = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+
+$has_filters = ($request_id !== '' || $requester !== '' || $equipment !== '' || $date !== '' || $status !== 'All');
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -160,38 +215,40 @@ if (!$requests) {
                 <p role="alert"><?= htmlspecialchars($actionError) ?></p>
             <?php endif; ?>
 
-            <!-- filters -->
-            <form class="filters">
+            <form class="filters" method="get">
                 <div>
                     <label for="req-id">Request ID</label>
-                    <input type="text" id="req-id">
+                    <input type="number" min="1" id="req-id" name="request_id"
+                        value="<?= htmlspecialchars($request_id) ?>">
                 </div>
                 <div>
                     <label for="requester">Requester</label>
-                    <input type="text" id="requester">
+                    <input type="text" id="requester" name="requester"
+                        value="<?= htmlspecialchars($requester) ?>">
                 </div>
                 <div>
                     <label for="equipment">Equipment</label>
-                    <input type="text" id="equipment">
+                    <input type="text" id="equipment" name="equipment"
+                        value="<?= htmlspecialchars($equipment) ?>">
                 </div>
                 <div>
                     <label for="date">Date</label>
-                    <input type="date" id="date">
+                    <input type="date" id="date" name="date" value="<?= htmlspecialchars($date) ?>">
                 </div>
                 <div>
                     <label for="status">Status</label>
-                    <select id="status">
-                        <option>All</option>
-                        <option>Pending</option>
-                        <option>Approved</option>
-                        <option>Rejected</option>
-                        <option>Returned</option>
-                        <option>Overdue</option>
+                    <select id="status" name="status">
+                        <option value="All" <?= $status === 'All' ? 'selected' : '' ?>>All</option>
+                        <?php foreach ($statuses as $s): ?>
+                            <option value="<?= htmlspecialchars($s) ?>" <?= $s === $status ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($s) ?>
+                            </option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
                 <div class="filter-buttons">
-                    <a href="#" class="button">Search</a>
-                    <a href="#" class="button outline">Clear search</a>
+                    <button type="submit" class="button">Search</button>
+                    <a href="request.php" class="button outline">Clear search</a>
                 </div>
             </form>
 
