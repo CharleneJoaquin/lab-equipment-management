@@ -182,3 +182,47 @@
     font-size: 8px;
     font-weight: 500;
 }
+
+.status-dialog {
+    width: 340px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--rounding-medium);
+    white-space: normal;
+}
+
+.status-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.4);
+}
+
+.status-dialog h3 {
+    color: var(--maroon);
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+.status-dialog p {
+    margin-bottom: 16px;
+}
+
+.status-dialog-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.status-dialog .button { padding: 0 14px; }
+
+.status-dialog-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.status-dialog-options label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}

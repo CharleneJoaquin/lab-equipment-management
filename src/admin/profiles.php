@@ -5,6 +5,14 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
 }
 require __DIR__ . '/../php/connect.php';
 
+if (isset($_POST['user_id'], $_POST['account_status'])) {
+    $stmt = $conn->prepare("UPDATE regular_user SET account_status = ? WHERE user_id = ?");
+    $stmt->bind_param('si', $_POST['account_status'], $_POST['user_id']);
+    $stmt->execute();
+    header('Location: profiles.php');
+    exit();
+}
+
 $users = $conn->query("SELECT * FROM user_request_counts ORDER BY user_id")->fetch_all(MYSQLI_ASSOC);
 ?>
 
@@ -138,7 +146,30 @@ $users = $conn->query("SELECT * FROM user_request_counts ORDER BY user_id")->fet
                                 
                                 <td>
                                     <div class="actions">
-                                        <a href="#" class="icon-button" title="Edit" aria-label="Edit"><i data-lucide="pencil"></i></a>
+                                        <a href="#" class="icon-button" title="Edit" aria-label="Edit" onclick="this.nextElementSibling.showModal(); return false;"><i data-lucide="pencil"></i></a>
+
+                                        <dialog class="status-dialog" closedby="any" onclose="this.querySelector('form').reset()">
+                                            <form method="POST">
+                                                <h3>Edit account status</h3>
+                                                <strong><p><?= htmlspecialchars($user['first_name'] . ' ' . $user['last_name']) ?></p></strong>
+                                                <input type="hidden" name="user_id" value="<?= $user['user_id'] ?>">
+                                                <div class="status-dialog-options">
+                                                    <label>
+                                                        <input type="radio" name="account_status" value="Active" <?= $user['account_status'] === 'Active' ? 'checked' : '' ?>>
+                                                        Active
+                                                    </label>
+                                                    <label>
+                                                        <input type="radio" name="account_status" value="Suspended" <?= $user['account_status'] === 'Suspended' ? 'checked' : '' ?>>
+                                                        Suspended
+                                                    </label>
+                                                </div>
+
+                                                <div class="status-dialog-buttons">
+                                                    <button formmethod="dialog" class="button outline">Cancel</button>
+                                                    <button type="submit" class="button">Save</button>
+                                                </div>
+                                            </form>
+                                        </dialog>
                                     </div>
                                 </td>
                             </tr>
