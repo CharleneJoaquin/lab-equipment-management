@@ -4,11 +4,85 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
     exit();
 }
 require __DIR__ . '/../php/connect.php';
+$category = $_GET['category'] ?? 'All';
+if ($category === '') {
+    $category = 'All';
+}
 
-$items = $conn->query("SELECT * FROM item_availability WHERE is_archived = FALSE ORDER BY item_id")->fetch_all(MYSQLI_ASSOC);
+$locations = ['Chemistry lab', 'KA basement'];                       // must match your ENUM exactly
+$statuses  = ['Available', 'All borrowed', 'Maintenance', 'Unavailable'];
 
-$categories = $conn->query("SELECT DISTINCT category FROM item_availability ORDER BY category")->fetch_all(MYSQLI_ASSOC);
+//read filters
+$id       = trim($_GET['id'] ?? '');
+$name     = trim($_GET['name'] ?? '');
+$location = $_GET['location'] ?? 'All';
+$category = $_GET['category'] ?? 'All';
+$status   = $_GET['status'] ?? 'All';
+
+if ($location !== 'All' && !in_array($location, $locations, true)) {
+    $location = 'All';
+}
+if ($status !== 'All' && !in_array($status, $statuses, true)) {
+    $status = 'All';
+}
+if ($category === '') {
+    $category = 'All';
+}
+
+$id_value = filter_var($id, FILTER_VALIDATE_INT);
+
+// build query
+$sql = "SELECT *
+        FROM item_availability
+        WHERE is_archived = FALSE";
+$types  = "";
+$params = [];
+
+if ($id !== '' && $id_value !== false) {
+    $sql .= " AND item_id = ?";
+    $types   .= "i";
+    $params[] = $id_value;
+}
+if ($name !== '') {
+    $sql .= " AND item_name LIKE ?";
+    $types   .= "s";
+    $params[] = "%$name%";
+}
+if ($location !== 'All') {
+    $sql .= " AND location = ?";
+    $types   .= "s";
+    $params[] = $location;
+}
+if ($category !== 'All') {
+    $sql .= " AND category = ?";
+    $types   .= "s";
+    $params[] = $category;
+}
+
+
+if ($status === 'Available') {
+    $sql .= " AND available > 0";
+} elseif ($status === 'All borrowed') {
+    $sql .= " AND available <= 0 AND checked_out > 0";
+} elseif ($status === 'Maintenance') {
+    $sql .= " AND under_maintenance > 0";
+} elseif ($status === 'Unavailable') {
+    $sql .= " AND available <= 0";
+}
+
+$sql .= " ORDER BY item_name";
+
+$stmt = $conn->prepare($sql);
+if ($types !== "") {
+    $stmt->bind_param($types, ...$params);
+}
+$stmt->execute();
+$items = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+
+$result = $conn->query("SELECT DISTINCT category FROM item WHERE is_archived = FALSE ORDER BY category");
+$categories = array_column($result->fetch_all(MYSQLI_ASSOC), 'category');
 ?>
+
 
 <!DOCTYPE html>
 <html lang="en">
@@ -78,45 +152,53 @@ $categories = $conn->query("SELECT DISTINCT category FROM item_availability ORDE
                 <button type="button" class="button" id="add-equipment-toggle" aria-controls="add-equipment-panel" aria-expanded="false">+ Add equipment</button>
             </div>
  
-            <!-- filters -->
-            <form class="filters">
+            <form class="filters" method="get">
                 <div>
                     <label for="id">ID</label>
-                    <input type="text" id="id">
+                    <input type="number" min="1" id="id" name="id" value="<?= htmlspecialchars($id) ?>">
                 </div>
                 <div>
                     <label for="name">Equipment</label>
-                    <input type="text" id="name">
+                    <input type="text" id="name" name="name" value="<?= htmlspecialchars($name) ?>">
                 </div>
                 <div>
                     <label for="location">Location</label>
-                    <input type="text" id="location">
+                    <select id="location" name="location">
+                        <option value="All" <?= $location === 'All' ? 'selected' : '' ?>>All</option>
+                        <?php foreach ($locations as $loc): ?>
+                            <option value="<?= htmlspecialchars($loc) ?>" <?= $loc === $location ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($loc) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
                 </div>
                 <div>
                     <label for="category">Category</label>
-                    <select id="category">
-                        <option>All</option>
-                        <option>Glassware</option>
-                        <option>Electronics</option>
-                        <option>Instruments</option>
+                    <select id="category" name="category">
+                        <option value="All" <?= $category === 'All' ? 'selected' : '' ?>>All</option>
+                        <?php foreach ($categories as $categ): ?>
+                            <option value="<?= htmlspecialchars($categ) ?>" <?= $categ === $category ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($categ) ?>
+                            </option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
                 <div>
                     <label for="status">Status</label>
-                    <select id="status">
-                        <option>All</option>
-                        <option>Available</option>
-                        <option>All borrowed</option>
-                        <option>Maintenance</option>
-                        <option>Unavailable</option>
+                    <select id="status" name="status">
+                        <option value="All" <?= $status === 'All' ? 'selected' : '' ?>>All</option>
+                        <?php foreach ($statuses as $s): ?>
+                            <option value="<?= htmlspecialchars($s) ?>" <?= $s === $status ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($s) ?>
+                            </option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
                 <div class="filter-buttons">
-                    <a href="#" class="button">Search</a>
-                    <a href="#" class="button outline">Clear search</a>
+                    <button type="submit" class="button">Search</button>
+                    <a href="catalog.php" class="button outline">Clear search</a>
                 </div>
             </form>
-
             <section id="add-equipment-panel" hidden>
                 <h3>Add Equipment</h3>
                 <?php require __DIR__ . "/add_equipment.php"; ?>
