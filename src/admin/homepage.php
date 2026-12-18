@@ -72,7 +72,7 @@ $stats = $conn->query("SELECT * FROM dashboard_stats")->fetch_assoc();
             <div class="page-head">
                 <div>
                     <h2>Overview</h2>
-                    <p class="muted">You have <?= $stats['pending'] ?> pending approval.<?= $stats['pending'] == 1 ? '' : 's' ?></p>
+                    <p class="muted">You have <?= $stats['pending'] ?> pending approval<?= $stats['pending'] == 1 ? '' : 's' ?>.</p>
                 </div>
             </div>
  
