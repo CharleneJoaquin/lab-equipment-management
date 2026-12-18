@@ -14,7 +14,61 @@ if (isset($_POST['user_id'], $_POST['account_status'])) {
 }
 
 $users = $conn->query("SELECT * FROM user_request_counts ORDER BY user_id")->fetch_all(MYSQLI_ASSOC);
+$statuses = ['Active', 'Suspended'];
+//read filters
+$user_id    = trim($_GET['user_id'] ?? '');
+$first_name = trim($_GET['first_name'] ?? '');
+$last_name  = trim($_GET['last_name'] ?? '');
+$email      = trim($_GET['email'] ?? '');
+$status     = $_GET['status'] ?? 'All';
+
+if ($status !== 'All' && !in_array($status, $statuses, true)) {
+    $status = 'All';
+}
+$user_id_value = filter_var($user_id, FILTER_VALIDATE_INT);   // false if empty or not a number
+
+// build query
+$sql    = "SELECT * FROM user_request_counts WHERE 1 = 1";
+$types  = "";
+$params = [];
+
+if ($user_id !== '' && $user_id_value !== false) {
+    $sql .= " AND user_id = ?";
+    $types   .= "i";
+    $params[] = $user_id_value;
+}
+if ($first_name !== '') {
+    $sql .= " AND first_name LIKE ?";
+    $types   .= "s";
+    $params[] = "%$first_name%";
+}
+if ($last_name !== '') {
+    $sql .= " AND last_name LIKE ?";
+    $types   .= "s";
+    $params[] = "%$last_name%";
+}
+if ($email !== '') {
+    $sql .= " AND email LIKE ?";
+    $types   .= "s";
+    $params[] = "%$email%";
+}
+if ($status !== 'All') {
+    $sql .= " AND account_status = ?";
+    $types   .= "s";
+    $params[] = $status;
+}
+$sql .= " ORDER BY user_id";
+
+$stmt = $conn->prepare($sql);
+if ($types !== "") {
+    $stmt->bind_param($types, ...$params);
+}
+$stmt->execute();
+$users = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+
+$has_filters = ($user_id !== '' || $first_name !== '' || $last_name !== '' || $email !== '' || $status !== 'All');
 ?>
+
 
 <!DOCTYPE html>
 <html lang="en">
@@ -82,35 +136,41 @@ $users = $conn->query("SELECT * FROM user_request_counts ORDER BY user_id")->fet
                 </div>
             </div>
  
-            <!-- filters -->
-            <form class="filters">
+            <form class="filters" method="get">
                 <div>
                     <label for="user-id">ID</label>
-                    <input type="text" id="user-id">
+                    <input type="number" min="1" id="user-id" name="user_id"
+                        value="<?= htmlspecialchars($user_id) ?>">
                 </div>
                 <div>
                     <label for="first-name">First name</label>
-                    <input type="text" id="first-name">
+                    <input type="text" id="first-name" name="first_name"
+                        value="<?= htmlspecialchars($first_name) ?>">
                 </div>
                 <div>
                     <label for="last-name">Last name</label>
-                    <input type="text" id="last-name">
+                    <input type="text" id="last-name" name="last_name"
+                        value="<?= htmlspecialchars($last_name) ?>">
                 </div>
                 <div>
                     <label for="email">Email</label>
-                    <input type="text" id="email">
+                    <input type="text" id="email" name="email"
+                        value="<?= htmlspecialchars($email) ?>">
                 </div>
                 <div>
                     <label for="status">Status</label>
-                    <select id="status">
-                        <option>All</option>
-                        <option>Active</option>
-                        <option>Suspended</option>
+                    <select id="status" name="status">
+                        <option value="All" <?= $status === 'All' ? 'selected' : '' ?>>All</option>
+                        <?php foreach ($statuses as $s): ?>
+                            <option value="<?= htmlspecialchars($s) ?>" <?= $s === $status ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($s) ?>
+                            </option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
                 <div class="filter-buttons">
-                    <a href="#" class="button">Search</a>
-                    <a href="#" class="button outline">Clear search</a>
+                    <button type="submit" class="button">Search</button>
+                    <a href="profiles.php" class="button outline">Clear search</a>
                 </div>
             </form>
  
