@@ -40,7 +40,7 @@ $categories = $conn->query("SELECT DISTINCT category FROM item_availability ORDE
                 <i data-lucide="chevron-down" class="user-menu-caret"></i>
             </button>
             <div class="user-menu-list" id="user-menu-list" hidden>
-                <a href="profile.php"><i data-lucide="user"></i>My Profile</a>
+                <a href="myprofile.php"><i data-lucide="user"></i>My Profile</a>
                 <a href="../php/logout.php"><i data-lucide="log-out"></i>Log out</a>
             </div>
         </div>

@@ -39,7 +39,7 @@ $stats = $conn->query("SELECT * FROM dashboard_stats")->fetch_assoc();
                 <i data-lucide="chevron-down" class="user-menu-caret"></i>
             </button>
             <div class="user-menu-list" id="user-menu-list" hidden>
-                <a href="profile.php"><i data-lucide="user"></i>My Profile</a>
+                <a href="myprofile.php"><i data-lucide="user"></i>My Profile</a>
                 <a href="../php/logout.php"><i data-lucide="log-out"></i>Log out</a>
             </div>
         </div>
@@ -72,7 +72,7 @@ $stats = $conn->query("SELECT * FROM dashboard_stats")->fetch_assoc();
             <div class="page-head">
                 <div>
                     <h2>Overview</h2>
-                    <p class="muted">You have <?= $stats['pending'] ?> pending approval.<?= $stats['pending'] == 1 ? '' : 's' ?></p>
+                    <p class="muted">You have <?= $stats['pending'] ?> pending approval<?= $stats['pending'] == 1 ? '' : 's' ?>.</p>
                 </div>
             </div>
  

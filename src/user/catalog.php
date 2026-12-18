@@ -69,8 +69,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_request'])) {
     $date_obj = DateTime::createFromFormat('Y-m-d', $date);
     if ($date_obj === false || $date_obj->format('Y-m-d') !== $date) {
         $errors[] = "Please choose a valid date.";
-    } elseif ($date < date('Y-m-d')) {
-        $errors[] = "The date can't be in the past.";
+    } elseif ($date <= date('Y-m-d')) {
+        $errors[] = "The date must be a future date.";
     }
 
     if (!preg_match('/^\d{2}:\d{2}$/', $start) || !preg_match('/^\d{2}:\d{2}$/', $end)) {
@@ -193,6 +193,7 @@ $items = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 $result = $conn->query("SELECT DISTINCT category FROM item WHERE is_archived = FALSE ORDER BY category");
 $categories = array_column($result->fetch_all(MYSQLI_ASSOC), 'category');
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -223,7 +224,7 @@ $categories = array_column($result->fetch_all(MYSQLI_ASSOC), 'category');
                 <i data-lucide="chevron-down" class="user-menu-caret"></i>
             </button>
             <div class="user-menu-list" id="user-menu-list" hidden>
-                <a href="profile.php"><i data-lucide="user"></i>My Profile</a>
+                <a href="myprofile.php"><i data-lucide="user"></i>My Profile</a>
                 <a href="../php/logout.php"><i data-lucide="log-out"></i>Log out</a>
             </div>
         </div>

@@ -202,6 +202,25 @@ body {
     font-size: 22px;
 }
 
+.profile-page {
+    padding-top: 16px;
+}
+
+.profile-page .page-head {
+    margin-bottom: 12px;
+}
+
+.profile-page .table-box {
+    max-width: 900px;
+    margin-top: 12px;
+}
+
+.profile-page .table-box th,
+.profile-page .table-box td {
+    padding-top: 7px;
+    padding-bottom: 7px;
+}
+
 /*homepage*/
 .stats {
     display: flex;

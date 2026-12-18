@@ -43,7 +43,7 @@ $items = $conn->query("SELECT * FROM item_availability WHERE is_archived = FALSE
                 <i data-lucide="chevron-down" class="user-menu-caret"></i>
             </button>
             <div class="user-menu-list" id="user-menu-list" hidden>
-                <a href="profile.php"><i data-lucide="user"></i>My Profile</a>
+                <a href="myprofile.php"><i data-lucide="user"></i>My Profile</a>
                 <a href="../php/logout.php"><i data-lucide="log-out"></i>Log out</a>
             </div>
         </div>
@@ -73,7 +73,7 @@ $items = $conn->query("SELECT * FROM item_availability WHERE is_archived = FALSE
                     <h2>Welcome back!</h2>
                     <p class="muted">You have <?= $stats['pending'] ?> pending request<?= $stats['pending'] == 1 ? '' : 's' ?>.</p>
                 </div>
-                <a href="request.php" class="button">+ New request</a>
+                <a href="catalog.php" class="button">+ New request</a>
             </div>
 
             <section class="stats">
