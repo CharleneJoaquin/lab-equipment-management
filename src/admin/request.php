@@ -4,6 +4,67 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
     exit();
 }
 require __DIR__ . '/../php/connect.php';
+//updates serialized units
+function update_serialized_units(mysqli $conn, int $requestId, string $action): ?string {
+    if ($action !== 'checkout' && $action !== 'returned') {
+        return null;
+    }
+
+    $stmt = $conn->prepare(
+        "SELECT r.item_id, r.quantity, i.tracking_type
+         FROM request r JOIN item i ON i.item_id = r.item_id
+         WHERE r.request_id = ?"
+    );
+    $stmt->bind_param('i', $requestId);
+    $stmt->execute();
+    $req = $stmt->get_result()->fetch_assoc();
+    if (!$req || $req['tracking_type'] !== 'Serialized') {
+        return null;
+    }
+
+    if ($action === 'checkout') {
+        $itemId = (int) $req['item_id'];
+        $qty    = (int) $req['quantity'];
+
+        $stmt = $conn->prepare(
+            "SELECT unit_id FROM serialized_unit
+             WHERE item_id = ? AND item_status = 'Available'
+             ORDER BY unit_id LIMIT ? FOR UPDATE"
+        );
+        $stmt->bind_param('ii', $itemId, $qty);
+        $stmt->execute();
+        $units = array_column($stmt->get_result()->fetch_all(MYSQLI_ASSOC), 'unit_id');
+
+        if (count($units) < $qty) {
+            return "Not enough available units to check out.";
+        }
+
+        $stmt = $conn->prepare("DELETE FROM request_unit WHERE request_id = ?");
+        $stmt->bind_param('i', $requestId);
+        $stmt->execute();
+
+        $link = $conn->prepare("INSERT INTO request_unit (request_id, unit_id) VALUES (?, ?)");
+        $mark = $conn->prepare("UPDATE serialized_unit SET item_status = 'Checked Out' WHERE unit_id = ?");
+        foreach ($units as $unitId) {
+            $unitId = (int) $unitId;
+            $link->bind_param('ii', $requestId, $unitId);
+            $link->execute();
+            $mark->bind_param('i', $unitId);
+            $mark->execute();
+        }
+    } else { // returned
+        $stmt = $conn->prepare(
+            "UPDATE serialized_unit su
+             JOIN request_unit ru ON ru.unit_id = su.unit_id
+             SET su.item_status = 'Available'
+             WHERE ru.request_id = ? AND su.item_status = 'Checked Out'"
+        );
+        $stmt->bind_param('i', $requestId);
+        $stmt->execute();
+    }
+
+    return null;
+}
 
 // Handle request actions (approve, reject, checkout, cancel, returned, completed)
 $actionError = null;
@@ -69,11 +130,31 @@ if (isset($_POST['action'], $_POST['request_id'])) {
                         );
                         $insertStmt->bind_param('iiis', $requestId, $nextSequence, $adminId, $newStatus);
 
-                        if ($insertStmt->execute()) {
-                            header('Location: request.php');
-                            exit();
+                        if (in_array($action, ['checkout', 'returned'], true)) {
+                            try {
+                                $conn->begin_transaction();
+                                $unitError = update_serialized_units($conn, $requestId, $action);
+
+                                if ($unitError === null && $insertStmt->execute()) {
+                                    $conn->commit();
+                                    header('Location: request.php');
+                                    exit();
+                                }
+
+                                $conn->rollback();
+                                $actionError = $unitError ?? ('Could not save the request status update: ' . $insertStmt->error);
+                            } catch (mysqli_sql_exception $e) {
+                                $conn->rollback();
+                                error_log('Request action failed: ' . $e->getMessage());
+                                $actionError = 'Something went wrong updating the request.';
+                            }
+                        } else {
+                            if ($insertStmt->execute()) {
+                                header('Location: request.php');
+                                exit();
+                            }
+                            $actionError = 'Could not save the request status update: ' . $insertStmt->error;
                         }
-                        $actionError = 'Could not save the request status update: ' . $insertStmt->error;
                     }
                 }
             }
@@ -81,16 +162,8 @@ if (isset($_POST['action'], $_POST['request_id'])) {
     }
 }
 
-// Fetch all requests with the latest status and user details
-$requests = $conn->query(
-    "SELECT * FROM request_details ORDER BY request_id"
-)->fetch_all(MYSQLI_ASSOC);
-
-if (!$requests) {
-    $requests = [];
-}
 // read filters
-$statuses = ['Pending', 'Confirmed', 'Rejected', 'Cancelled', 'Active', 'Overdue', 'Completed'];
+$statuses = ['Pending', 'Approved', 'Rejected', 'Cancelled', 'Active', 'Overdue', 'Completed'];
 $request_id = trim($_GET['request_id'] ?? '');
 $requester  = trim($_GET['requester'] ?? '');
 $equipment  = trim($_GET['equipment'] ?? '');
