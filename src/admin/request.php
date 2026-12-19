@@ -4,6 +4,7 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
     exit();
 }
 require __DIR__ . '/../php/connect.php';
+require_once __DIR__ . '/../php/update.php';
 //updates serialized units
 function update_serialized_units(mysqli $conn, int $requestId, string $action): ?string {
     if ($action !== 'checkout' && $action !== 'returned') {
@@ -130,7 +131,31 @@ if (isset($_POST['action'], $_POST['request_id'])) {
                         );
                         $insertStmt->bind_param('iiis', $requestId, $nextSequence, $adminId, $newStatus);
 
-                        if (in_array($action, ['checkout', 'returned'], true)) {
+                        if ($action === 'approve') {
+                            $transactionStarted = false;
+                            try {
+                                $conn->begin_transaction();
+                                $transactionStarted = true;
+
+                                if ($insertStmt->execute()) {
+                                    cancel_pending_requests_unavailable_after_approval($conn, $requestId);
+                                    $conn->commit();
+                                    $transactionStarted = false;
+                                    header('Location: request.php');
+                                    exit();
+                                }
+
+                                $conn->rollback();
+                                $transactionStarted = false;
+                                $actionError = 'Could not save the request status update: ' . $insertStmt->error;
+                            } catch (mysqli_sql_exception | UnexpectedValueException $e) {
+                                if ($transactionStarted) {
+                                    $conn->rollback();
+                                }
+                                error_log('Request approval failed: ' . $e->getMessage());
+                                $actionError = 'Something went wrong approving the request and updating overlapping requests.';
+                            }
+                        } elseif (in_array($action, ['checkout', 'returned'], true)) {
                             try {
                                 $conn->begin_transaction();
                                 $unitError = update_serialized_units($conn, $requestId, $action);

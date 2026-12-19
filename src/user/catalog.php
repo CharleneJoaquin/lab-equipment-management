@@ -8,6 +8,7 @@ if (!isset($_SESSION['email'])) {
 }
  
 require_once __DIR__ . "/../php/connect.php";
+require_once __DIR__ . "/../php/update.php";
  
 if (!isset($_SESSION['cart'])) {
     $_SESSION['cart'] = [];
@@ -29,45 +30,7 @@ function slot_is_valid(string $date, string $start, string $end): bool {
 }
  
 
-function slot_availability(mysqli $conn, string $date, string $start, string $end, ?int $onlyItem = null): array {
-    $sql = "SELECT i.item_id,
-                GREATEST(0,
-                    CASE WHEN i.tracking_type = 'Serialized'
-                         THEN (SELECT COUNT(*) FROM serialized_unit su
-                               WHERE su.item_id = i.item_id AND su.item_status IN ('Available', 'Checked Out'))
-                         ELSE i.total_quantity - i.under_maintenance_count - i.retired_count
-                    END
-                    - COALESCE((SELECT SUM(r.quantity)
-                                FROM request r
-                                JOIN current_request_status crs ON crs.request_id = r.request_id
-                                JOIN timeslot t ON t.timeslot_id = r.timeslot_id
-                                WHERE r.item_id = i.item_id
-                                  AND crs.request_status NOT IN ('Pending', 'Rejected', 'Cancelled', 'Completed')
-                                  AND (crs.request_status = 'Overdue'
-                                       OR (t.`date` = ? AND t.start_time < ? AND t.end_time > ?))), 0)
-                ) AS available
-            FROM item i
-            WHERE i.is_archived = FALSE";
-    $types  = "sss";
-    $params = [$date, $end, $start];
- 
-    if ($onlyItem !== null) {
-        $sql .= " AND i.item_id = ?";
-        $types   .= "i";
-        $params[] = $onlyItem;
-    }
- 
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param($types, ...$params);
-    $stmt->execute();
- 
-    $out = [];
-    foreach ($stmt->get_result()->fetch_all(MYSQLI_ASSOC) as $row) {
-        $out[(int)$row['item_id']] = (int)$row['available'];
-    }
-    return $out;
-}
- function item_available(mysqli $conn, int $id, bool $slot_ok, string $date, string $start, string $end): int {
+function item_available(mysqli $conn, int $id, bool $slot_ok, string $date, string $start, string $end): int {
     if ($slot_ok) {
         return slot_availability($conn, $date, $start, $end, $id)[$id] ?? 0;
     }
