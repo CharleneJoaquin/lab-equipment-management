@@ -243,8 +243,22 @@ foreach ($conn->query("SELECT * FROM serialized_unit ORDER BY serial_number")->f
                                         <a href="#" class="icon-button" title="Edit" aria-label="Edit"
                                            data-item="<?= htmlspecialchars(json_encode($item + ['units' => $units[$item['item_id']] ?? []])) ?>"
                                            onclick="openEquipmentDialog(JSON.parse(this.dataset.item)); return false;"><i data-lucide="pencil"></i></a>
-                                        <a href="#" class="icon-button delete" title="Delete" aria-label="Delete" data-confirm="Delete this equipment? This cannot be undone."><i data-lucide="trash-2"></i></a>
+                                        <a href="#" class="icon-button delete" title="Archive" aria-label="Archive"
+                                           onclick="this.closest('td').querySelector('dialog').showModal(); return false;"><i data-lucide="archive"></i></a>
                                     </div>
+
+                                    <!--ARCHIVE-->
+                                    <dialog class="popup" closedby="any">
+                                        <form method="POST" action="../php/admin_archive_equipment.php">
+                                            <h3>Archive Equipment</h3>
+                                            <input type="hidden" name="item_id" value="<?= $item['item_id'] ?>">
+                                            <p>Remove <?= htmlspecialchars($item['item_name']) ?> from the catalog?</p>
+                                            <div class="popup-buttons">
+                                                <button formmethod="dialog" formnovalidate class="button outline">Back</button>
+                                                <button type="submit" class="button" name="archive_equipment">Confirm</button>
+                                            </div>
+                                        </form>
+                                    </dialog>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -263,8 +277,6 @@ foreach ($conn->query("SELECT * FROM serialized_unit ORDER BY serial_number")->f
 
     <!--for icons-->
     <script src="https://unpkg.com/lucide@0.469.0"></script>
-    <!--for confirm pop up-->
-    <script src="../js/confirmation.js?v=<?= filemtime(__DIR__ . '/../js/confirmation.js') ?>"></script>
     <!--opens the equipment pop-up with item values-->
     <script>
         function openEquipmentDialog(item) {
