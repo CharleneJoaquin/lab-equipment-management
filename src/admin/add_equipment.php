@@ -1,4 +1,5 @@
 <form class="add_equipment-form" action="../php/admin_add_equipment.php" method="post">
+    <input type="hidden" id="item_id" name="item_id">
     <div>
         <label for="tracking_type">Tracking Type</label>
         <select id="tracking_type" name="tracking_type" required>
@@ -39,6 +40,11 @@
     <div>
         <label for="retired_count">Retired Quantity</label>
         <input type="text" id="retired_count" name="retired_count" required disabled>
+    </div>
+    <!-- only shown when editing a serialized item: lists all of its units -->
+    <div id="unit_picker" hidden>
+        <label for="unit_id">Unit</label>
+        <select id="unit_id" name="unit_id"></select>
     </div>
     <div>
         <label for="serial_number">Serial Number</label>

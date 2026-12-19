@@ -40,7 +40,7 @@ if (isset($_SESSION["email"]) && isset($_SESSION["role"])) {
 
             <div class="input-field">
                 <i data-lucide="mail"></i>
-                <input type="email" name="email" id="email" placeholder="Email" required>
+                <input type="email" name="email" id="email" placeholder="Email" pattern=".+@up.edu.ph$" title="Please enter a valid UP email address" required>
                 <label class="field-label" for="email">Email</label>
             </div>
 
@@ -49,6 +49,7 @@ if (isset($_SESSION["email"]) && isset($_SESSION["role"])) {
                 <input type="password" name="password" id="password" placeholder="Password" required>
                 <label class="field-label" for="password">Password</label>
                 <p id="email-error" class="field-error" role="alert" hidden>An account with this email already exists.</p>
+                <p id="email-invalid-error" class="field-error" role="alert" hidden>Please enter a valid UP email address.</p>
             </div>
 
             <div class="input-button">
@@ -70,7 +71,9 @@ if (isset($_SESSION["email"]) && isset($_SESSION["role"])) {
             document.getElementById("email").classList.add("input-error");
         }
         if (error === "invalid") {
-            document.getElementById("register-error").hidden = false;
+            document.getElementById("login-error").hidden = false;
+            document.getElementById("email-invalid-error").hidden = false;
+            document.getElementById("email").classList.add("input-error");
         }
     </script>
 </body>
