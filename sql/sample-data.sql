@@ -40,18 +40,18 @@ INSERT INTO timeslot (`date`, start_time, end_time) VALUES
 ('2026-12-14', '13:00', '15:00'),
 ('2026-12-10', '09:00', '10:30');
 
-INSERT INTO request (user_id, item_id, timeslot_id, quantity, purpose, condition_out, condition_in) VALUES
-(3, 1, 1, 8, 'BIO class project', NULL, NULL),
-(4, 2, 2, 2, 'class activity', NULL, NULL),
-(1, 5, 3, 1, 'BIO class project', NULL, NULL),
-(3, 3, 4, 20, 'CHEM 10 lab activity', 'good', NULL),
-(2, 4, 5, 3, 'thesis experiment', 'good', NULL),
-(2, 5, 6, 1, 'CHEM 10 lab activity', 'good', 'broken lens'),
-(1, 1, 7, 5, 'thesis experiment', 'good', 'good');
+INSERT INTO request (user_id, item_id, timeslot_id, quantity, purpose) VALUES
+(3, 1, 1, 8, 'BIO class project'),
+(4, 2, 2, 2, 'class activity'),
+(1, 5, 3, 1, 'BIO class project'),
+(3, 3, 4, 20, 'CHEM 10 lab activity'),
+(2, 4, 5, 3, 'thesis experiment'),
+(2, 5, 6, 1, 'CHEM 10 lab activity'),
+(1, 1, 7, 5, 'thesis experiment');
 
-INSERT INTO request_unit (request_id, unit_id, condition_out, condition_in) VALUES
-(3, 1, NULL, NULL),
-(6, 2, 'good', 'broken lens');
+INSERT INTO request_unit (request_id, unit_id) VALUES
+(3, 1),
+(6, 2);
 
 INSERT INTO request_status (request_id, status_sequence, admin_id, request_status, last_updated, remark) VALUES
 -- pending
