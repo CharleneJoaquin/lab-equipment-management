@@ -8,7 +8,16 @@ require __DIR__ . '/../php/connect.php';
 $user = $conn->prepare("SELECT * FROM regular_user WHERE email = ?");
 $user->bind_param("s", $_SESSION['email']);
 $user->execute();
-$user = $user->get_result()->fetch_assoc() ?? ['first_name' => '', 'last_name' => '', 'email' => ''];
+$user = $user->get_result()->fetch_assoc() ?? ['first_name' => '', 'last_name' => '', 'email' => '', 'account_status' => ''];
+$pw_messages = [
+    'length'   => "New password must be 8 to 72 characters.",
+    'mismatch' => "The new passwords don't match.",
+    'same'     => "The new password must be different from the current one.",
+    'current'  => "The current password is incorrect.",
+    'failed'   => "Something went wrong. Please try again.",
+];
+$pw_error   = $pw_messages[$_GET['pwerror'] ?? ''] ?? '';
+$pw_success = ($_GET['pw'] ?? '') === 'changed';
 ?>
 
 <!DOCTYPE html>
@@ -64,67 +73,101 @@ $user = $user->get_result()->fetch_assoc() ?? ['first_name' => '', 'last_name' =
             </a>
         </nav>
  
-        <main class="user-page profile-page">
- 
-            <div class="page-head">
-                <div>
-                    <h2>My Profile</h2>
-                    <p class="muted">View and manage your profile information.</p>
-                </div>
-            </div>
+        <main class="user-page">
 
-            <!-- table -->
-            <div class="table-box">
-                <table>
-                    <thead class="table-head-profile">
-                        <tr>
-                            <th>ID</th>
-                            <th>First name</th>
-                            <th>Last name</th>
-                            <th>Email</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody class="table-body-profile">
-                        <?php if ($user): ?>
-                            <tr>
-                                <td><?= htmlspecialchars($user['user_id'])?></td>
-                                <td><?= htmlspecialchars($user['first_name'])?></td>
-                                <td><?= htmlspecialchars($user['last_name'])?></td>
-                                <td><?= htmlspecialchars($user['email'])?></td>
-                                <td>
-                                    <div class="actions">
-                                        <button type="button" class="icon-button" title="Edit" aria-label="Edit" onclick="toggleEditProfileForm(this); document.getElementById('first_name').focus()">
-                                            <i data-lucide="pencil"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td colspan="5">
-                                    <form class="edit-profile-form" action="../php/myprofile.php" method="post">
-                                        <div>
-                                            <label for="first_name">First Name</label>
-                                            <input type="text" id="first_name" name="first_name" value="<?= htmlspecialchars($user['first_name']) ?>" required>
-                                        </div>
-                                        <div>
-                                            <label for="last_name">Last Name</label>
-                                            <input type="text" id="last_name" name="last_name" value="<?= htmlspecialchars($user['last_name']) ?>" required>
-                                        </div>
-                                        <button type="submit" class="button">Save Changes</button>
-                                    </form>
-                                </td>
-                            </tr>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
-            </div>
- 
+            <h2 class="profile-title">My Profile</h2>
+            <?php if ($pw_success): ?><p style="text-align:center">Password changed.</p><?php endif; ?>
+
+            <form class="profile-card" id="profile-card" action="../php/myprofile.php" method="post">
+                <a href="#" class="icon-button profile-edit" id="profile-edit-btn" title="Edit" aria-label="Edit"><i data-lucide="pencil"></i></a>
+
+                <div class="profile-row">
+                    <i data-lucide="user"></i>
+                    <span class="view"><?= htmlspecialchars($user['first_name']) ?></span>
+                    <input class="edit" type="text" name="first_name" maxlength="100" required
+                        value="<?= htmlspecialchars($user['first_name']) ?>">
+                </div>
+                <div class="profile-row">
+                    <i data-lucide="user"></i>
+                    <span class="view"><?= htmlspecialchars($user['last_name']) ?></span>
+                    <input class="edit" type="text" name="last_name" maxlength="100" required
+                        value="<?= htmlspecialchars($user['last_name']) ?>">
+                </div>
+                <div class="profile-row">
+                    <i data-lucide="mail"></i>
+                    <span><?= htmlspecialchars($user['email']) ?></span>
+                </div>
+                <div class="profile-row">
+                    <i data-lucide="key-round"></i>
+                    <span>************</span>
+                    <a href="#" class="change-link" id="open-password">Change Password</a>
+                </div>
+
+                <div class="profile-status">
+                    <span>Account status:</span>
+                    <span class="status <?= ($user['account_status'] ?? '') === 'Active' ? 'user-active' : 'suspended' ?>">
+                        <?= htmlspecialchars($user['account_status'] ?? '') ?>
+                    </span>
+                </div>
+
+                <div class="profile-actions">
+                    <button type="submit" class="button">Save</button>
+                    <button type="button" class="button outline" id="profile-cancel">Cancel</button>
+                </div>
+            </form>
+
+            <dialog id="password-dialog">
+                <h3>Change Password</h3>
+
+                <?php if ($pw_error): ?>
+                    <p role="alert"><?= htmlspecialchars($pw_error) ?></p>
+                <?php endif; ?>
+
+                <form method="post" action="../php/change_password.php">
+                    <label>Current password
+                        <input type="password" name="current_password" autocomplete="current-password" required>
+                    </label>
+                    <label>New password
+                        <input type="password" name="new_password" minlength="8" maxlength="72" autocomplete="new-password" required>
+                    </label>
+                    <label>Confirm new password
+                        <input type="password" name="confirm_password" minlength="8" maxlength="72" autocomplete="new-password" required>
+                    </label>
+                    <div class="form-actions">
+                        <button type="submit" class="button">Change password</button>
+                        <button type="submit" formmethod="dialog" formnovalidate class="button outline">Cancel</button>
+                    </div>
+                </form>
+            </dialog>
+
         </main>
     </div>
 
     <!--for icons-->
     <script src="https://unpkg.com/lucide@0.469.0"></script>
+    <script>
+        const card     = document.getElementById('profile-card');
+        const pwDialog = document.getElementById('password-dialog');
+
+        // hide icon when editing 
+        document.getElementById('profile-edit-btn').addEventListener('click', e => {
+            e.preventDefault();
+            card.classList.add('editing');
+            card.querySelector('input[name="first_name"]').focus();
+        });
+        //icon goes back after edit
+        document.getElementById('profile-cancel').addEventListener('click', () => {
+            card.reset();
+            card.classList.remove('editing');
+        });
+        // change password popup
+        document.getElementById('open-password').addEventListener('click', e => {
+            e.preventDefault();
+            pwDialog.showModal();
+        });
+        pwDialog.addEventListener('click', e => { if (e.target === pwDialog) pwDialog.close(); });
+        if (new URLSearchParams(location.search).has('pwerror')) pwDialog.showModal();
+    </script>
 </body>
 </html>
  

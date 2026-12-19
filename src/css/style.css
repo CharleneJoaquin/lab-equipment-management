@@ -129,3 +129,70 @@ button, input, select, textarea {
 /*user account status*/
 .status.user-active { background: var(--green-muted); color: var(--green); }
 .status.suspended { background: var(--red-muted); color: var(--red); }
+
+.profile-title {
+    text-align: center;
+    color: #7b0000;     
+    margin: 24px 0 16px;
+}
+
+.profile-card {
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+    margin: 0 auto;
+    padding: 28px 28px 24px;
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 28px;
+    box-sizing: border-box;
+}
+
+.profile-edit {
+    position: absolute;
+    top: 14px;
+    right: 20px;
+}
+
+.profile-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 32px;
+    margin-bottom: 14px;
+    font-size: 14px;
+}
+.profile-row svg { width: 18px; height: 18px; flex-shrink: 0; }
+.profile-row .change-link {
+    margin-left: auto;
+    font-size: 11px;
+    color: #1a0dab;
+    text-decoration: none;
+}
+
+.profile-row .edit {
+    display: none;
+    flex: 1;
+    min-width: 0;   
+    height: 32px;
+    padding: 0 10px;
+    box-sizing: border-box;
+    font-size: 14px;
+}
+.profile-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 22px;
+    font-size: 14px;
+}
+.profile-card.editing .view { display: none; }
+.profile-card.editing .edit { display: block; }
+.profile-actions { display: none; justify-content: center; gap: 10px; margin-top: 18px; }
+#password-dialog { border: 0; border-radius: 12px; padding: 24px; width: min(92vw, 380px); box-sizing: border-box; }
+#password-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+#password-dialog form { display: flex; flex-direction: column; gap: 12px; }
+#password-dialog label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+#password-dialog input { height: 38px; padding: 0 10px; box-sizing: border-box; font-size: 14px; }
+#password-dialog .form-actions { display: flex; gap: 10px; margin-top: 4px; }
