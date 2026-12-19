@@ -219,11 +219,11 @@ if (isset($_POST['action'], $_POST['request_id'])) {
                                         $damagedStmt->execute();
                                     }
 
-                                    //borrower is suspended while any of their requests are under maintenance (returned to active once no req is under maintenance)
-                                    if ($newStatus === 'Under Maintenance' || $action === 'completed') {
-                                        $userStmt = $conn->prepare("UPDATE regular_user SET account_status = IF(EXISTS 
+                                    //borrower is suspended while any of their requests are under maintenance or overdue (returned to active once none are left)
+                                    if ($action === 'returned' || $action === 'completed') {
+                                        $userStmt = $conn->prepare("UPDATE regular_user SET account_status = IF(EXISTS
                                                 (SELECT 1 FROM request r JOIN current_request_status c ON c.request_id = r.request_id
-                                                WHERE r.user_id = regular_user.user_id AND c.request_status = 'Under Maintenance'), 'Suspended', 'Active') 
+                                                WHERE r.user_id = regular_user.user_id AND c.request_status IN ('Under Maintenance', 'Overdue')), 'Suspended', 'Active')
                                                 WHERE user_id = (SELECT user_id FROM request WHERE request_id = ?)"
                                         );
                                         $userStmt->bind_param('i', $requestId);
