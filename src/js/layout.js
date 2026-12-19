@@ -27,8 +27,7 @@ function initializePage() {
     //initialize sidebar and user menu 
     setUpSidebar();
     setUpUserMenu();
-    //initialize add equipment panel and tracking fields in admin_add_equipment
-    setUpAddEquipmentPanel();
+    //initialize tracking fields in admin_add_equipment
     setUpTrackingFields();
 }
 
@@ -62,24 +61,6 @@ function setUpUserMenu() {
     document.addEventListener("click", function (event) {
         if (!menu.contains(event.target)) {
             list.hidden = true;
-        }
-    });
-}
-
-// Toggles the visibility of the add equipment panel and focuses on the first input field when expanded
-function setUpAddEquipmentPanel() {
-    const button = document.getElementById("add-equipment-toggle");
-    const panel = document.getElementById("add-equipment-panel");
-    if (!button || !panel) return;
-
-    button.addEventListener("click", function () {
-        const isExpanded = button.getAttribute("aria-expanded") === "true";
-        button.setAttribute("aria-expanded", String(!isExpanded));
-        panel.hidden = isExpanded;
-
-        if (!isExpanded) {
-            const firstInput = panel.querySelector("input, select");
-            if (firstInput) firstInput.focus();
         }
     });
 }
