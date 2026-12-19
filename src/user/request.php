@@ -5,6 +5,43 @@ if (!isset($_SESSION["email"])) {
 }
 require __DIR__ . '/../php/connect.php';
 
+// Handle user's own cancel request
+if (isset($_POST['cancel_request_id'])) {
+    $cancelId = (int) $_POST['cancel_request_id'];
+    $email = $_SESSION['email'];
+
+    $stmt = $conn->prepare(
+        "SELECT r.request_id, crs.request_status
+         FROM request r
+         JOIN regular_user ru ON ru.user_id = r.user_id
+         JOIN current_request_status crs ON crs.request_id = r.request_id
+         WHERE r.request_id = ? AND ru.email = ?"
+    );
+    $stmt->bind_param('is', $cancelId, $email);
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc();
+
+    if ($row && in_array($row['request_status'], ['Pending', 'Approved'], true)) {
+        $seqStmt = $conn->prepare(
+            "SELECT COALESCE(MAX(status_sequence), 0) + 1 AS next_seq
+             FROM request_status WHERE request_id = ?"
+        );
+        $seqStmt->bind_param('i', $cancelId);
+        $seqStmt->execute();
+        $nextSeq = (int) $seqStmt->get_result()->fetch_assoc()['next_seq'];
+
+        $insStmt = $conn->prepare(
+            "INSERT INTO request_status (request_id, status_sequence, admin_id, request_status, remark)
+             VALUES (?, ?, NULL, 'Cancelled', 'Cancelled by requester')"
+        );
+        $insStmt->bind_param('ii', $cancelId, $nextSeq);
+        $insStmt->execute();
+
+        header('Location: request.php');
+        exit();
+    }
+}
+
 $statement = $conn->prepare("SELECT * FROM my_request_details WHERE email = ? ORDER BY request_id DESC");
 $statement->bind_param("s", $_SESSION['email']);
 $statement->execute();
@@ -106,7 +143,11 @@ $requests = $statement->get_result()->fetch_all(MYSQLI_ASSOC);
                                 <td>
                                     <!--cancel only when status is pending or approved-->
                                     <?php if (in_array($request['request_status'], ['Pending', 'Approved'])): ?>
-                                        <a href="#" class="button cancel">Cancel</a>
+                                        <form method="POST" action="request.php" style="display:inline">
+                                        <input type="hidden" name="cancel_request_id" value="<?= htmlspecialchars($request['request_id']) ?>">
+                                        <button type="submit" class="button cancel"
+                                            onclick="return confirm('Cancel this request?')">Cancel</button>
+                                        </form>
                                     <?php endif; ?>
                                 </td>
                             </tr>
