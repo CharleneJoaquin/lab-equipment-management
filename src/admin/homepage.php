@@ -119,7 +119,6 @@ $stats = $conn->query("SELECT * FROM dashboard_stats")->fetch_assoc();
                             <th>Time</th>
                             <th>Purpose</th>
                             <th>Status</th>
-                            <th>Action</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -148,28 +147,12 @@ $stats = $conn->query("SELECT * FROM dashboard_stats")->fetch_assoc();
                                         <?= htmlspecialchars($request['request_status'])?>
                                     </span>
                                 </td>
-
-                                <td>
-                                    <div class="actions">
-                                        <?php if ($request['request_status'] === 'Pending'): ?>
-                                            <button type="button" class="button-approve">Approve</button>
-                                            <button type="button" class="button-reject">Reject</button>
-                                        <?php elseif ($request['request_status'] === 'Approved'): ?>
-                                            <button type="button" class="button-checkout">Check Out</button>
-                                            <button type="button" class="button-cancel">Cancel</button>
-                                        <?php elseif (in_array($request['request_status'], ['Active', 'Overdue'])): ?>
-                                            <button type="button" class="button-returned">Mark Returned</button>
-                                        <?php elseif ($request['request_status'] === 'Under Maintenance'): ?>
-                                            <button type="button" class="button-completed">Mark Completed</button>
-                                        <?php endif; ?>
-                                    </div>
-                                </td>
                             </tr>
                         <?php endforeach; ?>
 
                         <?php if (empty($requests)): ?>
                             <tr>
-                                <td colspan="9">No requests found.</td>
+                                <td colspan="8">No requests found.</td>
                             </tr>
                         <?php endif; ?>
                     </tbody>
