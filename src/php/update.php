@@ -20,7 +20,7 @@ function slot_availability(
                                 JOIN current_request_status crs ON crs.request_id = r.request_id
                                 JOIN timeslot t ON t.timeslot_id = r.timeslot_id
                                 WHERE r.item_id = i.item_id
-                                  AND crs.request_status NOT IN ('Pending', 'Rejected', 'Cancelled', 'Completed')
+                                  AND crs.request_status NOT IN ('Pending', 'Rejected', 'Cancelled', 'Under Maintenance', 'Completed')
                                   AND (crs.request_status = 'Overdue'
                                        OR (t.`date` = ? AND t.start_time < ? AND t.end_time > ?))
                                   $excludeSql), 0)
