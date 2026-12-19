@@ -225,6 +225,18 @@
     color: var(--text-muted);
 }
 
+/*success message for request list*/
+.form-success {
+    margin: 10px 0 14px;
+    padding: 8px 10px;
+    font-size: 13px;
+    border: 1px solid;
+    border-radius: var(--rounding-small);
+    color: var(--green);
+    background: #f0f7f0;
+    border-color: #aad0aa;
+}
+
 .request-list .rl-item {
     align-items: center;
     gap: 8px;

@@ -397,7 +397,7 @@ for ($m = 8 * 60; $m <= 20 * 60; $m += 30) {
                         <p class="rl-slot">Items you picked</p>
  
                         <?php if ($success): ?>
-                            <p><?= htmlspecialchars($success) ?></p>
+                            <p class="form-success" role="status"><?= htmlspecialchars($success) ?></p>
                         <?php endif; ?>
                         <?php foreach ($errors as $err): ?>
                             <p style="color:red"><?= htmlspecialchars($err) ?></p>
