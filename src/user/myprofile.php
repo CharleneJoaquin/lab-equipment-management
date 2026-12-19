@@ -79,19 +79,27 @@ $pw_success = ($_GET['pw'] ?? '') === 'changed';
             <?php if ($pw_success): ?><p style="text-align:center">Password changed.</p><?php endif; ?>
 
             <form class="profile-card" id="profile-card" action="../php/myprofile.php" method="post">
-                <a href="#" class="icon-button profile-edit" id="profile-edit-btn" title="Edit" aria-label="Edit"><i data-lucide="pencil"></i></a>
-
                 <div class="profile-row">
                     <i data-lucide="user"></i>
                     <span class="view"><?= htmlspecialchars($user['first_name']) ?></span>
                     <input class="edit" type="text" name="first_name" maxlength="100" required
                         value="<?= htmlspecialchars($user['first_name']) ?>">
+                    <a href="#" class="row-edit view" title="Edit" aria-label="Edit first name"><i data-lucide="pencil"></i></a>
+                    <div class="row-buttons">
+                        <button type="submit" class="button">Save</button>
+                        <button type="button" class="button outline row-cancel">Cancel</button>
+                    </div>
                 </div>
                 <div class="profile-row">
                     <i data-lucide="user"></i>
                     <span class="view"><?= htmlspecialchars($user['last_name']) ?></span>
                     <input class="edit" type="text" name="last_name" maxlength="100" required
                         value="<?= htmlspecialchars($user['last_name']) ?>">
+                    <a href="#" class="row-edit view" title="Edit" aria-label="Edit last name"><i data-lucide="pencil"></i></a>
+                    <div class="row-buttons">
+                        <button type="submit" class="button">Save</button>
+                        <button type="button" class="button outline row-cancel">Cancel</button>
+                    </div>
                 </div>
                 <div class="profile-row">
                     <i data-lucide="mail"></i>
@@ -108,11 +116,6 @@ $pw_success = ($_GET['pw'] ?? '') === 'changed';
                     <span class="status <?= ($user['account_status'] ?? '') === 'Active' ? 'user-active' : 'suspended' ?>">
                         <?= htmlspecialchars($user['account_status'] ?? '') ?>
                     </span>
-                </div>
-
-                <div class="profile-actions">
-                    <button type="submit" class="button">Save</button>
-                    <button type="button" class="button outline" id="profile-cancel">Cancel</button>
                 </div>
             </form>
 
@@ -146,19 +149,23 @@ $pw_success = ($_GET['pw'] ?? '') === 'changed';
     <!--for icons-->
     <script src="https://unpkg.com/lucide@0.469.0"></script>
     <script>
-        const card     = document.getElementById('profile-card');
         const pwDialog = document.getElementById('password-dialog');
 
-        // hide icon when editing 
-        document.getElementById('profile-edit-btn').addEventListener('click', e => {
-            e.preventDefault();
-            card.classList.add('editing');
-            card.querySelector('input[name="first_name"]').focus();
-        });
-        //icon goes back after edit
-        document.getElementById('profile-cancel').addEventListener('click', () => {
-            card.reset();
-            card.classList.remove('editing');
+        document.querySelectorAll('.profile-row').forEach(row => {
+            const input = row.querySelector('input');
+            if (!input) return;
+
+            // hide icon when editing
+            row.querySelector('.row-edit').addEventListener('click', e => {
+                e.preventDefault();
+                row.classList.add('editing');
+                input.focus();
+            });
+            //icon goes back after edit
+            row.querySelector('.row-cancel').addEventListener('click', () => {
+                input.value = input.defaultValue;
+                row.classList.remove('editing');
+            });
         });
         // change password popup
         document.getElementById('open-password').addEventListener('click', e => {
@@ -170,4 +177,3 @@ $pw_success = ($_GET['pw'] ?? '') === 'changed';
     </script>
 </body>
 </html>
- 

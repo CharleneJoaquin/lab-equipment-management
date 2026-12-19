@@ -1,3 +1,4 @@
+
 /*import of roboto font*/
 @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
 
@@ -71,6 +72,11 @@ button, input, select, textarea {
     cursor: pointer;
 }
 
+.button.outline {
+    background: var(--card-bg);
+    color: var(--maroon);
+}
+
 /*table general layout*/
 .table-box {
     background: var(--card-bg);
@@ -105,7 +111,6 @@ button, input, select, textarea {
 .table-box td:last-child {
     width: 1%;
 }
-
 /*status tags*/
 .status {
     display: inline-block;
@@ -148,12 +153,6 @@ button, input, select, textarea {
     box-sizing: border-box;
 }
 
-.profile-edit {
-    position: absolute;
-    top: 14px;
-    right: 20px;
-}
-
 .profile-row {
     display: flex;
     align-items: center;
@@ -187,12 +186,17 @@ button, input, select, textarea {
     margin-top: 22px;
     font-size: 14px;
 }
-.profile-card.editing .view { display: none; }
-.profile-card.editing .edit { display: block; }
-.profile-actions { display: none; justify-content: center; gap: 10px; margin-top: 18px; }
+
+.profile-row .row-edit { margin-left: auto; display: inline-flex; color: var(--text-muted); }
+.profile-row .row-buttons { display: none; gap: 6px; }
+.profile-row .row-buttons .button { padding: 0 12px; }
+.profile-row.editing .view { display: none; }
+.profile-row.editing .edit { display: block; }
+.profile-row.editing .row-buttons { display: flex; }
 #password-dialog { border: 0; border-radius: 12px; padding: 24px; width: min(92vw, 380px); box-sizing: border-box; }
 #password-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
 #password-dialog form { display: flex; flex-direction: column; gap: 12px; }
 #password-dialog label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
 #password-dialog input { height: 38px; padding: 0 10px; box-sizing: border-box; font-size: 14px; }
 #password-dialog .form-actions { display: flex; gap: 10px; margin-top: 4px; }
+
