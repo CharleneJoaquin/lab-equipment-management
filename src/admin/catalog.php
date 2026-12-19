@@ -81,9 +81,13 @@ $items = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
 $result = $conn->query("SELECT DISTINCT category FROM item WHERE is_archived = FALSE ORDER BY category");
 $categories = array_column($result->fetch_all(MYSQLI_ASSOC), 'category');
+
+//serialized units of each item, used to fill the edit pop-up
+$units = [];
+foreach ($conn->query("SELECT * FROM serialized_unit ORDER BY serial_number")->fetch_all(MYSQLI_ASSOC) as $unit) {
+    $units[$unit['item_id']][] = $unit;
+}
 ?>
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -149,7 +153,7 @@ $categories = array_column($result->fetch_all(MYSQLI_ASSOC), 'category');
                     <p class="muted">Manage the lab equipment.</p>
                 </div>
                 <!-- opens the add equipment pop-up -->
-                <button type="button" class="button" id="add-equipment-toggle" onclick="document.getElementById('add-equipment-dialog').showModal()">+ Add equipment</button>
+                <button type="button" class="button" id="add-equipment-toggle" onclick="openEquipmentDialog()">+ Add equipment</button>
             </div>
  
             <form class="filters" method="get">
@@ -236,7 +240,9 @@ $categories = array_column($result->fetch_all(MYSQLI_ASSOC), 'category');
 
                                 <td>
                                     <div class="actions">
-                                        <a href="#" class="icon-button" title="Edit" aria-label="Edit"><i data-lucide="pencil"></i></a>
+                                        <a href="#" class="icon-button" title="Edit" aria-label="Edit"
+                                           data-item="<?= htmlspecialchars(json_encode($item + ['units' => $units[$item['item_id']] ?? []])) ?>"
+                                           onclick="openEquipmentDialog(JSON.parse(this.dataset.item)); return false;"><i data-lucide="pencil"></i></a>
                                         <a href="#" class="icon-button delete" title="Delete" aria-label="Delete" data-confirm="Delete this equipment? This cannot be undone."><i data-lucide="trash-2"></i></a>
                                     </div>
                                 </td>
@@ -259,6 +265,52 @@ $categories = array_column($result->fetch_all(MYSQLI_ASSOC), 'category');
     <script src="https://unpkg.com/lucide@0.469.0"></script>
     <!--for confirm pop up-->
     <script src="../js/confirmation.js?v=<?= filemtime(__DIR__ . '/../js/confirmation.js') ?>"></script>
+    <!--opens the equipment pop-up with item values-->
+    <script>
+        function openEquipmentDialog(item) {
+            const dialog = document.getElementById('add-equipment-dialog');
+            const form = dialog.querySelector('form');
+            const fields = form.elements;
+            const submit = document.getElementById('submit-button');
+
+            form.reset();
+            form.action = item ? '../php/admin_edit_equipment.php' : '../php/admin_add_equipment.php';
+            dialog.querySelector('h3').textContent = item ? 'Edit Equipment' : 'Add Equipment';
+            submit.textContent = item ? 'Save' : 'Add Equipment';
+            submit.name = item ? 'edit_equipment' : 'add_equipment';
+            const units = item ? item.units : [];
+            fields.unit_id.innerHTML = '';
+            units.forEach(unit => fields.unit_id.add(new Option(unit.serial_number + ' (' + unit.item_status + ')', unit.unit_id)));
+            fields.unit_id.onchange = () => fillUnit(units[fields.unit_id.selectedIndex]);
+            document.getElementById('unit_picker').hidden = units.length === 0;
+
+            function fillUnit(unit) {
+                fields.serial_number.value = unit.serial_number;
+                fields.equipment_status.value = unit.item_status;
+                fields.unit_condition.value = unit.unit_condition;
+            }
+
+            if (item) {
+                fields.item_id.value = item.item_id;
+                fields.tracking_type.value = item.tracking_type;
+                fields.equipment_name.value = item.item_name;
+                fields.equipment_location.value = item.location;
+                fields.equipment_category.value = item.category;
+                fields.total_quantity.value = item.total_quantity;
+                fields.under_maintenance_count.value = item.under_maintenance_count;
+                fields.retired_count.value = item.retired_count;
+                if (units.length) fillUnit(units[0]);
+                if (fields.equipment_category.value !== item.category) {
+                    fields.equipment_category.add(new Option(item.category));
+                    fields.equipment_category.value = item.category;
+                }
+            }
+            // tracking type can't be changed when editing
+            fields.tracking_type.disabled = !!item;
+            // turns on the fields for the selected tracking type
+            fields.tracking_type.dispatchEvent(new Event('change'));
+            dialog.showModal();
+        }
+    </script>
 </body>
 </html>
- 
