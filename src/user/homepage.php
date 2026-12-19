@@ -113,7 +113,7 @@ $items = $conn->query("SELECT * FROM item_availability WHERE is_archived = FALSE
                             <p class="muted"><?= htmlspecialchars($item['category'])?>, <?= htmlspecialchars($item['location'])?></p>
                             <p><?= (int)$item['available'] ?> available</p>
                             <!--adds the item to the request list in the catalog-->
-                            <a href="catalog.php?add=<?= (int)$item['item_id'] ?>" class="button">Request</a>
+                            <a href="catalog.php?add=<?= (int)$item['item_id'] ?>" class="button">Add to Request List</a>
                         </div>
                     <?php endforeach; ?>
 
