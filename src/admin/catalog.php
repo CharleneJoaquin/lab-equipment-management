@@ -148,8 +148,8 @@ $categories = array_column($result->fetch_all(MYSQLI_ASSOC), 'category');
                     <h2>Equipment Catalog</h2>
                     <p class="muted">Manage the lab equipment.</p>
                 </div>
-                <!-- Add Equipment Panel -->
-                <button type="button" class="button" id="add-equipment-toggle" aria-controls="add-equipment-panel" aria-expanded="false">+ Add equipment</button>
+                <!-- opens the add equipment pop-up -->
+                <button type="button" class="button" id="add-equipment-toggle" onclick="document.getElementById('add-equipment-dialog').showModal()">+ Add equipment</button>
             </div>
  
             <form class="filters" method="get">
@@ -199,10 +199,10 @@ $categories = array_column($result->fetch_all(MYSQLI_ASSOC), 'category');
                     <a href="catalog.php" class="button outline">Clear search</a>
                 </div>
             </form>
-            <section id="add-equipment-panel" hidden>
+            <dialog class="popup" id="add-equipment-dialog" closedby="any">
                 <h3>Add Equipment</h3>
                 <?php require __DIR__ . "/add_equipment.php"; ?>
-            </section>
+            </dialog>
  
             <!-- table -->
             <div class="table-box">

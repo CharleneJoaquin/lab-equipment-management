@@ -58,7 +58,8 @@
         <label for="unit_condition">Unit Condition</label>
         <input type="text" id="unit_condition" name="unit_condition" required disabled>
     </div>
-    <div class="add-buttons">
+    <div class="popup-buttons">
+        <button type="button" class="button outline" onclick="this.closest('dialog').close()">Cancel</button>
         <button type="submit" class="button" id="submit-button" name="add_equipment">Add Equipment</button>
     </div>
 </form>

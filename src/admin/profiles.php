@@ -208,12 +208,12 @@ $has_filters = ($user_id !== '' || $first_name !== '' || $last_name !== '' || $e
                                     <div class="actions">
                                         <a href="#" class="icon-button" title="Edit" aria-label="Edit" onclick="this.nextElementSibling.showModal(); return false;"><i data-lucide="pencil"></i></a>
 
-                                        <dialog class="status-dialog" closedby="any" onclose="this.querySelector('form').reset()">
+                                        <dialog class="popup" closedby="any" onclose="this.querySelector('form').reset()">
                                             <form method="POST">
                                                 <h3>Edit account status</h3>
                                                 <strong><p><?= htmlspecialchars($user['first_name'] . ' ' . $user['last_name']) ?></p></strong>
                                                 <input type="hidden" name="user_id" value="<?= $user['user_id'] ?>">
-                                                <div class="status-dialog-options">
+                                                <div class="popup-options">
                                                     <label>
                                                         <input type="radio" name="account_status" value="Active" <?= $user['account_status'] === 'Active' ? 'checked' : '' ?>>
                                                         Active
@@ -224,7 +224,7 @@ $has_filters = ($user_id !== '' || $first_name !== '' || $last_name !== '' || $e
                                                     </label>
                                                 </div>
 
-                                                <div class="status-dialog-buttons">
+                                                <div class="popup-buttons">
                                                     <button formmethod="dialog" class="button outline">Cancel</button>
                                                     <button type="submit" class="button">Save</button>
                                                 </div>
@@ -251,4 +251,3 @@ $has_filters = ($user_id !== '' || $first_name !== '' || $last_name !== '' || $e
     <script src="https://unpkg.com/lucide@0.469.0"></script>
 </body>
 </html>
- 
