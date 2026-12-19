@@ -4,33 +4,48 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
     exit();
 }
 require __DIR__ . '/../php/connect.php';
-//updates serialized units
-function update_serialized_units(mysqli $conn, int $requestId, string $action): ?string {
-    if ($action !== 'checkout' && $action !== 'returned') {
+
+//updates item status on checkout, returned and completed (the only stages where item_status change)
+function update_items(mysqli $conn, int $requestId, string $action, int $pickedCount, string $pickedUnits): ?string {
+    if (!in_array($action, ['checkout', 'returned', 'completed'], true)) {
         return null;
     }
 
-    $stmt = $conn->prepare(
-        "SELECT r.item_id, r.quantity, i.tracking_type
-         FROM request r JOIN item i ON i.item_id = r.item_id
-         WHERE r.request_id = ?"
-    );
+    $stmt = $conn->prepare("SELECT r.item_id, r.quantity, r.damaged_count, i.tracking_type FROM request r JOIN item i ON i.item_id = r.item_id WHERE r.request_id = ?");
+    
     $stmt->bind_param('i', $requestId);
     $stmt->execute();
     $req = $stmt->get_result()->fetch_assoc();
-    if (!$req || $req['tracking_type'] !== 'Serialized') {
+
+    //stops function when request is not found
+    if (!$req) {return null;}
+
+    $itemId = (int) $req['item_id'];
+    $qty    = (int) $req['quantity'];
+
+    //ITEMS BY COUNT
+    if ($req['tracking_type'] === 'Count') {
+        $maintenance = 0;
+        $retiredCount = 0;
+        if ($action === 'returned') {
+            //adds to "under maintenance" depending on admin input
+            $maintenance = min($pickedCount, $qty);
+        } elseif ($action === 'completed') {
+            //remove items from "under maintenance"
+            $maintenance = -(int) $req['damaged_count'];
+            //adds to "retired" depending on admin input
+            $retiredCount = min($pickedCount, (int) $req['damaged_count']);
+        }
+        $stmt = $conn->prepare("UPDATE item SET under_maintenance_count = under_maintenance_count + ?,retired_count = retired_count + ? WHERE item_id = ?");
+        $stmt->bind_param('iii', $maintenance, $retiredCount, $itemId);
+        $stmt->execute();
         return null;
     }
 
+    //ITEMS SERIALIZED
     if ($action === 'checkout') {
-        $itemId = (int) $req['item_id'];
-        $qty    = (int) $req['quantity'];
+        $stmt = $conn->prepare("SELECT unit_id FROM serialized_unit WHERE item_id = ? AND item_status = 'Available' ORDER BY unit_id LIMIT ? FOR UPDATE");
 
-        $stmt = $conn->prepare(
-            "SELECT unit_id FROM serialized_unit
-             WHERE item_id = ? AND item_status = 'Available'
-             ORDER BY unit_id LIMIT ? FOR UPDATE"
-        );
         $stmt->bind_param('ii', $itemId, $qty);
         $stmt->execute();
         $units = array_column($stmt->get_result()->fetch_all(MYSQLI_ASSOC), 'unit_id');
@@ -52,14 +67,27 @@ function update_serialized_units(mysqli $conn, int $requestId, string $action): 
             $mark->bind_param('i', $unitId);
             $mark->execute();
         }
-    } else { // returned
+    }
+    //returned, admin selected units go to maintenance while the rest are marked available
+    elseif ($action === 'returned') {
         $stmt = $conn->prepare(
             "UPDATE serialized_unit su
              JOIN request_unit ru ON ru.unit_id = su.unit_id
-             SET su.item_status = 'Available'
+             SET su.item_status = IF(FIND_IN_SET(su.unit_id, ?), 'Under Maintenance', 'Available')
              WHERE ru.request_id = ? AND su.item_status = 'Checked Out'"
         );
-        $stmt->bind_param('i', $requestId);
+        $stmt->bind_param('si', $pickedUnits, $requestId);
+        $stmt->execute();
+    }
+    //completed, admin selected units are retired while the rest are marked available
+    else {
+        $stmt = $conn->prepare(
+            "UPDATE serialized_unit su
+             JOIN request_unit ru ON ru.unit_id = su.unit_id
+             SET su.item_status = IF(FIND_IN_SET(su.unit_id, ?), 'Retired', 'Available')
+             WHERE ru.request_id = ? AND su.item_status = 'Under Maintenance'"
+        );
+        $stmt->bind_param('si', $pickedUnits, $requestId);
         $stmt->execute();
     }
 
@@ -71,6 +99,26 @@ $actionError = null;
 if (isset($_POST['action'], $_POST['request_id'])) {
     $requestId = (int) $_POST['request_id'];
     $action = $_POST['action'];
+    $remark = trim($_POST['remark'] ?? '') ?: null;
+    //array of admin selected serial numbers
+    $pickedUnits = array_filter(array_map('intval', (array) ($_POST['damaged_units'] ?? $_POST['retired_units'] ?? [])));
+
+    if ($pickedUnits) {
+        //SERIALIZED, count admin selected units
+        $pickedCount = count($pickedUnits);
+    } else {
+        //BY COUNT, uses number from admin input
+        $number = (int) ($_POST['damaged_count'] ?? $_POST['retired_count'] ?? 0);
+        $pickedCount = max(0, $number);
+    }
+    
+    if ($action === 'completed') {
+        if ($pickedCount > 0) {
+            $remark = "$pickedCount retired";
+        } else {
+            $remark = 'Fixed';
+        }
+    }
 
     $transitions = [
         'approve' => [['Pending'], 'Approved'],
@@ -101,6 +149,9 @@ if (isset($_POST['action'], $_POST['request_id'])) {
             $actionError = 'Could not identify the signed-in administrator. Please sign out and sign in again.';
         } else {
             [$allowedStatuses, $newStatus] = $transitions[$action];
+            if ($action === 'returned' && $pickedCount > 0) {
+                $newStatus = 'Under Maintenance';
+            }
             $statusStmt = $conn->prepare(
                 "SELECT request_status FROM current_request_status WHERE request_id = ?"
             );
@@ -125,17 +176,35 @@ if (isset($_POST['action'], $_POST['request_id'])) {
                         $nextSequence = (int) $sequenceStmt->get_result()->fetch_assoc()['next_sequence'];
                         $insertStmt = $conn->prepare(
                             "INSERT INTO request_status
-                             (request_id, status_sequence, admin_id, request_status)
-                             VALUES (?, ?, ?, ?)"
+                             (request_id, status_sequence, admin_id, request_status, remark)
+                             VALUES (?, ?, ?, ?, ?)"
                         );
-                        $insertStmt->bind_param('iiis', $requestId, $nextSequence, $adminId, $newStatus);
+                        $insertStmt->bind_param('iiiss', $requestId, $nextSequence, $adminId, $newStatus, $remark);
 
-                        if (in_array($action, ['checkout', 'returned'], true)) {
+                        if (in_array($action, ['checkout', 'returned', 'completed'], true)) {
                             try {
                                 $conn->begin_transaction();
-                                $unitError = update_serialized_units($conn, $requestId, $action);
+                                $unitError = update_items($conn, $requestId, $action, $pickedCount, implode(',', $pickedUnits));
 
                                 if ($unitError === null && $insertStmt->execute()) {
+                                    //note how many items damaged (used whenever req is marked completed)
+                                    if ($action === 'returned') {
+                                        $damagedStmt = $conn->prepare("UPDATE request SET damaged_count = LEAST(?, quantity) WHERE request_id = ?");
+                                        $damagedStmt->bind_param('ii', $pickedCount, $requestId);
+                                        $damagedStmt->execute();
+                                    }
+
+                                    //borrower is suspended while any of their requests are under maintenance (returned to active once no req is under maintenance)
+                                    if ($newStatus === 'Under Maintenance' || $action === 'completed') {
+                                        $userStmt = $conn->prepare("UPDATE regular_user SET account_status = IF(EXISTS 
+                                                (SELECT 1 FROM request r JOIN current_request_status c ON c.request_id = r.request_id
+                                                WHERE r.user_id = regular_user.user_id AND c.request_status = 'Under Maintenance'), 'Suspended', 'Active') 
+                                                WHERE user_id = (SELECT user_id FROM request WHERE request_id = ?)"
+                                        );
+                                        $userStmt->bind_param('i', $requestId);
+                                        $userStmt->execute();
+                                    }
+
                                     $conn->commit();
                                     header('Location: request.php');
                                     exit();
@@ -163,7 +232,7 @@ if (isset($_POST['action'], $_POST['request_id'])) {
 }
 
 // read filters
-$statuses = ['Pending', 'Approved', 'Rejected', 'Cancelled', 'Active', 'Overdue', 'Completed'];
+$statuses = ['Pending', 'Approved', 'Rejected', 'Cancelled', 'Active', 'Overdue', 'Under Maintenance', 'Completed'];
 $request_id = trim($_GET['request_id'] ?? '');
 $requester  = trim($_GET['requester'] ?? '');
 $equipment  = trim($_GET['equipment'] ?? '');
@@ -217,6 +286,19 @@ if ($types !== "") {
 $stmt->execute();
 $requests = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
+//serial numbers for marked returned and mark completed pop up
+$requestUnits = [];
+$unitResult = $conn->query("SELECT ru.request_id, su.unit_id, su.serial_number, su.item_status
+    FROM request_unit ru JOIN serialized_unit su ON su.unit_id = ru.unit_id
+    WHERE su.item_status IN ('Checked Out', 'Under Maintenance') ORDER BY su.serial_number"
+);
+foreach ($unitResult as $unit) {
+    $requestUnits[$unit['request_id']][$unit['item_status']][] = $unit;
+}
+
+//damaged items per request for mark completed pop up
+$damagedCounts = array_column($conn->query("SELECT request_id, damaged_count FROM request")->fetch_all(MYSQLI_ASSOC), 'damaged_count', 'request_id');
+
 $has_filters = ($request_id !== '' || $requester !== '' || $equipment !== '' || $date !== '' || $status !== 'All');
 ?>
 <!DOCTYPE html>
@@ -229,6 +311,8 @@ $has_filters = ($request_id !== '' || $requester !== '' || $equipment !== '' || 
     <link rel="stylesheet" href="../css/layout.css">
     <link rel="stylesheet" href="../css/admin.css">
     <script src="../js/layout.js"></script>
+    <script src="../js/popup.js"></script>
+
 </head>
 
 <body class="admin-screen">
@@ -375,22 +459,106 @@ $has_filters = ($request_id !== '' || $requester !== '' || $equipment !== '' || 
                                             <?php if ($request['request_status'] === 'Pending'): ?>
                                                 <button type="submit" class="button-approve" name="action" value="approve">
                                                     Approve</button>
-                                                <button type="submit" class="button-reject" name="action" value="reject">
+                                                <button type="button" class="button-reject" value="reject" onclick="openPopup('reason-popup', this)">
                                                     Reject</button>
                                             <?php elseif ($request['request_status'] === 'Approved'): ?>
                                                 <button type="submit" class="button-checkout" name="action" value="checkout">
                                                     Check Out</button>
-                                                <button type="submit" class="button-cancel" name="action" value="cancel">
+                                                <button type="button" class="button-cancel" value="cancel" onclick="openPopup('reason-popup', this)">
                                                     Cancel</button>
                                             <?php elseif (in_array($request['request_status'], ['Active', 'Overdue'])): ?>
-                                                <button type="submit" class="button-returned" name="action" value="returned">
+                                                <button type="button" class="button-returned" onclick="this.closest('td').querySelector('dialog').showModal()">
                                                     Mark Returned</button>
                                             <?php elseif ($request['request_status'] === 'Under Maintenance'): ?>
-                                                <button type="submit" class="button-completed" name="action" value="completed">
+                                                <button type="button" class="button-completed" onclick="this.closest('td').querySelector('dialog').showModal()">
                                                     Mark Completed</button>
                                             <?php endif; ?>
                                         </div>
                                     </form>
+                                    
+                                    <?php if (in_array($request['request_status'], ['Active', 'Overdue'])): ?>
+                                        <!--MARK RETURNED-->
+                                        <?php $units = $requestUnits[$request['request_id']]['Checked Out'] ?? []; ?>
+
+                                        <dialog class="popup" closedby="any" onclose="this.querySelector('form').reset()">
+                                            <form method="POST">
+                                                <h3>Mark Returned</h3>
+                                                <input type="hidden" name="request_id" value="<?= $request['request_id'] ?>">
+                                                <p>Are any of the item/s damaged?</p>
+                                                <!--accounts for items serializable-->
+                                                <?php if ($units): ?>
+                                                    <div class="popup-options">
+                                                        <label>
+                                                            <!--none selected by default, selecting others will clear it-->
+                                                            <input type="checkbox" name="none_damaged" checked onchange="this.form.querySelectorAll('[name^=damaged_units]').forEach(u => u.checked = false); this.checked = true">
+                                                            None
+                                                        </label>
+                                                        <!--checkbox for each other unit-->
+                                                        <?php foreach ($units as $unit): ?>
+                                                            <label>
+                                                                <input type="checkbox" name="damaged_units[]" value="<?= $unit['unit_id'] ?>" onchange="this.form.none_damaged.checked = !this.form.querySelector('[name^=damaged_units]:checked')">
+                                                                <?= htmlspecialchars($unit['serial_number']) ?>
+                                                            </label>
+                                                        <?php endforeach; ?>
+                                                    </div>
+                                                <?php else: ?>
+                                                <!--accounts for items tracked by count-->
+                                                    <label for="damaged-<?= $request['request_id'] ?>">Damaged (out of <?= $request['quantity'] ?>)</label>
+                                                    <input type="number" class="popup-input" id="damaged-<?= $request['request_id'] ?>" name="damaged_count" min="0" max="<?= $request['quantity'] ?>" value="0" required>
+                                                <?php endif; ?>
+                                                <div class="popup-buttons">
+                                                    <button formmethod="dialog" formnovalidate class="button outline">Back</button>
+                                                    <button type="submit" class="button" name="action" value="returned">Confirm</button>
+                                                </div>
+                                            </form>
+                                        </dialog>
+                                    
+                                    <?php elseif ($request['request_status'] === 'Under Maintenance'): ?>
+                                        <!--MARK COMPLETED-->
+                                        <?php
+                                        $units = $requestUnits[$request['request_id']]['Under Maintenance'] ?? [];
+                                        $damaged = (int) ($damagedCounts[$request['request_id']] ?? 0);
+                                        ?>
+
+                                        <dialog class="popup" closedby="any" onclose="this.querySelector('form').reset()">
+                                            <form method="POST">
+                                                <h3>Mark Completed</h3>
+                                                <input type="hidden" name="request_id" value="<?= $request['request_id'] ?>">
+                                                <p>Outcome of the damaged item/s?</p>
+                                                <!--accounts for items serializable-->
+                                                <?php if ($units): ?>
+                                                    <?php foreach ($units as $unit): ?>
+                                                        <label><?= htmlspecialchars($unit['serial_number']) ?></label>
+                                                        <div class="popup-options">
+                                                            <!--fixed is selected by default-->
+                                                            <label><input type="radio" name="retired_units[<?= $unit['unit_id'] ?>]" value="0" checked> Fixed (will be marked available)</label>
+                                                            <label><input type="radio" name="retired_units[<?= $unit['unit_id'] ?>]" value="<?= $unit['unit_id'] ?>"> Retired</label>
+                                                        </div>
+                                                    <?php endforeach; ?>
+                                                <!--accounts for items tracked by count where damage is 0 or 1-->
+                                                <?php elseif ($damaged <= 1): ?>
+                                                    <div class="popup-options">
+                                                        <label><input type="radio" name="retired_count" value="0" checked> Fixed (will be marked available)</label>
+                                                        <label><input type="radio" name="retired_count" value="1"> Retired</label>
+                                                    </div>
+                                                <!--accounts for items tracked by count where damage is more than 1-->
+                                                <?php else: ?>
+                                                    <!--number inputs auto-adjust so that it ALWAYS adds up to number of damaged items-->
+                                                    <label for="fixed-<?= $request['request_id'] ?>">Fixed (will be marked available)</label>
+                                                    <input type="number" class="popup-input" id="fixed-<?= $request['request_id'] ?>" name="fixed_count" min="0" max="<?= $damaged ?>" value="<?= $damaged ?>" required
+                                                        oninput="this.form.retired_count.value = <?= $damaged ?> - this.value">
+                                                    <label for="retired-<?= $request['request_id'] ?>">Retired</label>
+                                                    <input type="number" class="popup-input" id="retired-<?= $request['request_id'] ?>" name="retired_count" min="0" max="<?= $damaged ?>" value="0" required
+                                                        oninput="this.form.fixed_count.value = <?= $damaged ?> - this.value">
+                                                <?php endif; ?>
+                                                <div class="popup-buttons">
+                                                    <button formmethod="dialog" formnovalidate class="button outline">Back</button>
+                                                    <button type="submit" class="button" name="action" value="completed">Confirm</button>
+                                                </div>
+                                            </form>
+                                        </dialog>
+
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -403,6 +571,21 @@ $has_filters = ($request_id !== '' || $requester !== '' || $equipment !== '' || 
                     </tbody>
                 </table>
             </div>
+
+            <!--pop up for cancel or reject asking for admin reason-->
+            <dialog class="popup" id="reason-popup" closedby="any" onclose="this.querySelector('form').reset()">
+                <form method="POST">
+                    <h3></h3>
+                    <input type="hidden" name="request_id">
+                    <input type="hidden" name="action">
+                    <label for="reason">Reason</label>
+                    <input type="text" class="popup-input" id="reason" name="remark" maxlength="100" required>
+                    <div class="popup-buttons">
+                        <button formmethod="dialog" formnovalidate class="button outline">Back</button>
+                        <button type="submit" class="button">Confirm</button>
+                    </div>
+                </form>
+            </dialog>
 
         </main>
     </div>
