@@ -84,8 +84,6 @@ CREATE TABLE serialized_unit (
 CREATE TABLE request_unit (
   request_id INT NOT NULL,
   unit_id INT NOT NULL,
-  condition_in VARCHAR(100),
-  condition_out VARCHAR(100),
   PRIMARY KEY (request_id, unit_id),
   FOREIGN KEY (request_id) REFERENCES request(request_id),
   FOREIGN KEY (unit_id) REFERENCES serialized_unit(unit_id)
