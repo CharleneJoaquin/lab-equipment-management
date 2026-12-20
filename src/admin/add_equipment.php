@@ -31,15 +31,15 @@
     </div>
     <div>
         <label for="total_quantity">Total Quantity</label>
-        <input type="text" id="total_quantity" name="total_quantity" required disabled>
+        <input type="number" min="0" id="total_quantity" name="total_quantity" required disabled>
     </div>
     <div>
         <label for="under_maintenance_count">Under Maintenance Quantity</label>
-        <input type="text" id="under_maintenance_count" name="under_maintenance_count" required disabled>
+        <input type="number" min="0" id="under_maintenance_count" name="under_maintenance_count" required disabled>
     </div>
     <div>
         <label for="retired_count">Retired Quantity</label>
-        <input type="text" id="retired_count" name="retired_count" required disabled>
+        <input type="number" min="0" id="retired_count" name="retired_count" required disabled>
     </div>
     <!-- only shown when editing a serialized item: lists all of its units -->
     <div id="unit_picker" hidden>
