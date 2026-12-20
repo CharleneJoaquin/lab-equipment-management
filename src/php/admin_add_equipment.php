@@ -1,7 +1,8 @@
-<?php
+<?php session_start();
 require __DIR__ . '/connect.php';
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_POST['add_equipment'])) {
+//only admins can add equipment
+if (($_SESSION['role'] ?? '') !== 'admin' || $_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_POST['add_equipment'])) {
     header("Location: ../admin/catalog.php");
     exit();
 }
