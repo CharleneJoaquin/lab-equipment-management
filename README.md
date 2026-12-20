@@ -52,7 +52,7 @@ An lab equipment reservation and inventory tracking system built for UP Baguio u
 - jsdoe@up.edu.ph | password: user123
 - jsdoe1@up.edu.ph | password: user123
 
-* to add another admin, insert their name and email into the 'admin' table with 'NULL' password and it will be available for account registration
+to add another admin, insert their name and email into the 'admin' table with 'NULL' password and it will be available for account registration
 
 ## Authors
 - Antonio Asa III
