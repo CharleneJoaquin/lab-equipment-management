@@ -154,7 +154,7 @@ if (isset($_POST['action'], $_POST['request_id'])) {
                 $newStatus = 'Under Maintenance';
             }
             $statusStmt = $conn->prepare(
-                "SELECT request_status FROM current_request_status WHERE request_id = ?"
+                "SELECT request_status, account_status, TIMESTAMP(date, LEFT(timeslot, 8)) > NOW() + INTERVAL 30 MINUTE AS too_early FROM request_details WHERE request_id = ?"
             );
             $statusStmt->bind_param('i', $requestId);
 
@@ -163,7 +163,13 @@ if (isset($_POST['action'], $_POST['request_id'])) {
             } else {
                 $current = $statusStmt->get_result()->fetch_assoc();
                 if (!$current || !in_array($current['request_status'], $allowedStatuses, true)) {
-                    $actionError = "This action is not available for the request's current status.";
+                    $actionError = "Error. Action not available, please refresh page.";
+                } elseif (in_array($action, ['approve', 'checkout'], true) && $current['account_status'] === 'Suspended') {
+                    //suspended users can't have requests approved or checked out
+                    $actionError = "Error. Requester's account is suspended.";
+                } elseif ($action === 'checkout' && $current['too_early']) {
+                    //checks if it is within 30 mins before scheduled time before accepting checkout
+                    $actionError = "Check out is only available at most 30 minutes before the scheduled time.";
                 } else {
                     $sequenceStmt = $conn->prepare(
                         "SELECT COALESCE(MAX(status_sequence), 0) + 1 AS next_sequence
@@ -408,7 +414,7 @@ $has_filters = ($request_id !== '' || $requester !== '' || $equipment !== '' || 
                 </div>
             </div>
             <?php if ($actionError !== null): ?>
-                <p role="alert"><?= htmlspecialchars($actionError) ?></p>
+                <p class="form-error" role="alert"><?= htmlspecialchars($actionError) ?></p>
             <?php endif; ?>
 
             <form class="filters" method="get">
