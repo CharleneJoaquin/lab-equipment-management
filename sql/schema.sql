@@ -149,17 +149,6 @@ SELECT item_counts.*,
   END AS available
 FROM item_counts;
 
--- HOME PAGE (ADMIN)
--- for dashboard statistic cards
-CREATE OR REPLACE VIEW dashboard_stats AS
-SELECT
-  COUNT(CASE WHEN current_request_status.request_status = 'Active' THEN 1 END) AS active,
-  COUNT(CASE WHEN current_request_status.request_status = 'Pending' THEN 1 END) AS pending,
-  COUNT(CASE WHEN current_request_status.request_status = 'Overdue' THEN 1 END) AS overdue,
-  (SELECT COALESCE(SUM(item_counts.under_maintenance), 0) FROM item_counts
-    WHERE item_counts.is_archived = FALSE) AS under_maintenance
-FROM current_request_status;
-
 -- REQUESTS PAGE (ADMIN)
 CREATE OR REPLACE VIEW request_details AS
 SELECT request.request_id,
@@ -196,6 +185,21 @@ SELECT
   (SELECT COALESCE(SUM(item_counts.under_maintenance), 0) FROM item_counts
     WHERE item_counts.is_archived = FALSE) AS under_maintenance
 FROM current_request_status;
+
+-- HOME PAGE (ADMIN)
+-- for bar graph and equipment summary table
+CREATE OR REPLACE VIEW equipment_report AS
+SELECT item.item_name,
+  COUNT(request.request_id) AS requests,
+  (SELECT COUNT(*) FROM request
+    JOIN request_status ON request_status.request_id = request.request_id
+    WHERE request.item_id = item.item_id
+    AND request_status.request_status = 'Under Maintenance') AS maintenance
+FROM item
+LEFT JOIN request ON request.item_id = item.item_id
+WHERE item.is_archived = FALSE
+GROUP BY item.item_id, item.item_name
+HAVING requests > 0;
 
 -- MY REQUESTS PAGE (USER)
 CREATE OR REPLACE VIEW my_request_details AS

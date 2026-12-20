@@ -7,6 +7,7 @@ require __DIR__ . '/../php/connect.php';
 
 $requests = $conn->query("SELECT * FROM request_details ORDER BY request_id DESC LIMIT 5")->fetch_all(MYSQLI_ASSOC);
 $stats = $conn->query("SELECT * FROM dashboard_stats")->fetch_assoc();
+$report = $conn->query("SELECT * FROM equipment_report ORDER BY requests DESC, item_name")->fetch_all(MYSQLI_ASSOC);
 ?>
 
 <!DOCTYPE html>
@@ -100,6 +101,36 @@ $stats = $conn->query("SELECT * FROM dashboard_stats")->fetch_assoc();
                 </div>
             </section>
  
+            <!--equipment summary-->
+            <section class="report">
+                <!--bar graph-->
+                <div class="table-box report-graph">
+                    <canvas id="report-graph"></canvas>
+                </div>
+
+                <!--equipment summary table-->
+                <div class="table-box report-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Equipment</th>
+                            <th>Requests</th>
+                            <th>Maintenance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($report as $row): ?>
+                            <tr>
+                                <td><?= htmlspecialchars($row['item_name'])?></td>
+                                <td><?= $row['requests'] ?></td>
+                                <td><?= $row['maintenance'] ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+                </div>
+            </section>
+
             <!-- recent requests -->
             <section>
                 <div class="section-head">
@@ -165,6 +196,9 @@ $stats = $conn->query("SELECT * FROM dashboard_stats")->fetch_assoc();
 
     <!--for icons-->
     <script src="https://unpkg.com/lucide@0.469.0"></script>
+    <!--for bar graph-->
+    <script src="https://unpkg.com/chart.js@4.4.4"></script>
+    <script src="../js/bargraph.js"></script>
 </body>
 </html>
  

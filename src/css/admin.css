@@ -154,6 +154,25 @@
     cursor: pointer;
 }
 
+/*homepage bar graph and equipment summary table*/
+.report {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 32px;
+}
+
+.report-graph {
+    flex: 2 500px;
+    height: 360px;
+    padding: 16px;
+}
+
+.report-table {
+    flex: 1 380px;
+    max-height: 360px;
+}
+
 /*tracking type (serialized or by count)*/
 .tracking {
     display: inline-block;
