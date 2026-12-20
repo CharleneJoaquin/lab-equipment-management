@@ -24,10 +24,12 @@ if (isset($_SESSION["email"]) && isset($_SESSION["role"])) {
 <body class="log-in-register-page">
     <main class="log-in-register-card">
         <h1 class="form-title">Log In</h1>
-         <!-- success message -->
+        <!--success and error messages-->
         <?php if (isset($_GET['registered'])): ?>
-            <p>Account created! You can log in now.</p>
+            <p class="form-success" role="status">Account created! You can log in now.</p>
         <?php endif; ?>
+        <p id="login-error" class="form-error" role="alert" hidden>Invalid email or password.</p>
+        <p id="email-invalid-error" class="form-error" role="alert" hidden>Please enter a valid UP email address.</p>
         <form method="post" action="php/register.php">
             <div class="input-field">
                 <i data-lucide="mail"></i>
@@ -39,8 +41,6 @@ if (isset($_SESSION["email"]) && isset($_SESSION["role"])) {
                 <i data-lucide="lock"></i>
                 <input type="password" name="password" id="password" placeholder="Password" required>
                 <label class="field-label" for="password">Password</label>
-                <p id="login-error" class="field-error" role="alert" hidden>Invalid email or password.</p>
-                <p id="email-invalid-error" class="field-error" role="alert" hidden>Please enter a valid UP email address.</p>
             </div>
 
             <div class="input-button">
@@ -66,9 +66,6 @@ if (isset($_SESSION["email"]) && isset($_SESSION["role"])) {
         } else if (error === "email") {
             document.getElementById("email-invalid-error").hidden = false;
             document.getElementById("email").classList.add("input-error");
-        }
-        if (new URLSearchParams(window.location.search).get("success") === "registered") {
-            document.getElementById("registered-message").hidden = false;
         }
     </script>
 </body>
