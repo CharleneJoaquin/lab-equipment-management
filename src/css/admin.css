@@ -276,3 +276,24 @@
 .add_equipment-form div:has(input:disabled, select:disabled) {
     opacity: 0.5;
 }
+
+.form-error,
+.form-success {
+    margin-bottom: 14px;
+    padding: 8px 10px;
+    font-size: 13px;
+    border: 1px solid;
+    border-radius: var(--rounding-small);
+}
+
+.form-error {
+    color: var(--red);
+    background: #fcf0f0;
+    border-color: #eca6a6;
+}
+
+.form-success {
+    color: var(--green);
+    background: #f0f7f0;
+    border-color: #aad0aa;
+}
