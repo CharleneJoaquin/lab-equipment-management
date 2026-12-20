@@ -2,7 +2,6 @@ USE lendsDB;
 
 INSERT INTO admin (first_name, last_name, email, password) VALUES
 ('Shalom', 'Asa', 'shalomasa9@up.edu.ph', NULL),
-('Rafael', 'Asa', 'rlmamaba@up.edu.ph', NULL),
 -- password is "admin123" in hash
 ('admin', 'user', 'admin@up.edu.ph', '$2y$10$jgHrTEJavL5UDdDakFJ/f.xg9IdIE1Eg1WeeSw51pkGRySIegTya2');
 

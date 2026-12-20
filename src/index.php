@@ -25,7 +25,9 @@ if (isset($_SESSION["email"]) && isset($_SESSION["role"])) {
     <main class="log-in-register-card">
         <h1 class="form-title">Log In</h1>
          <!-- success message -->
-        <p id="registered-message" class="form-success" role="status" hidden>Account created successfully. Please log in.</p>
+        <?php if (isset($_GET['registered'])): ?>
+            <p>Account created! You can log in now.</p>
+        <?php endif; ?>
         <form method="post" action="php/register.php">
             <div class="input-field">
                 <i data-lucide="mail"></i>
@@ -54,11 +56,16 @@ if (isset($_SESSION["email"]) && isset($_SESSION["role"])) {
     <script>lucide.createIcons();</script>
     <!-- for error handling invalid input -->
     <script>
-        if (new URLSearchParams(window.location.search).get("error") === "invalid") {
+        const params = new URLSearchParams(window.location.search);
+        const error = params.get("error");
+
+        if (error === "invalid") {
             document.getElementById("login-error").hidden = false;
-            document.getElementById("email-invalid-error").hidden = false;
             document.getElementById("email").classList.add("input-error");
             document.getElementById("password").classList.add("input-error");
+        } else if (error === "email") {
+            document.getElementById("email-invalid-error").hidden = false;
+            document.getElementById("email").classList.add("input-error");
         }
         if (new URLSearchParams(window.location.search).get("success") === "registered") {
             document.getElementById("registered-message").hidden = false;
