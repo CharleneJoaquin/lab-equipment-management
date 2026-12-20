@@ -45,9 +45,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = "Please wait a few seconds before trying again.";
     }
 
-    // the email must not be used by a user or an admin
+    // the email must not be used by a user or an admin (admins with no password yet can still register)
     if (!$errors) {
-        $stmt = $conn->prepare("SELECT 1 FROM regular_user WHERE email = ? UNION SELECT 1 FROM admin WHERE email = ?");
+        $stmt = $conn->prepare("SELECT 1 FROM regular_user WHERE email = ? UNION SELECT 1 FROM admin WHERE email = ? AND password IS NOT NULL");
         $stmt->bind_param("ss", $email, $email);
         $stmt->execute();
         if ($stmt->get_result()->fetch_assoc()) {
