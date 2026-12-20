@@ -41,11 +41,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($result === 'ok') {
             // create acc if the code is right
             try {
-                $stmt = $conn->prepare(
-                    "INSERT INTO regular_user (first_name, last_name, email, password) VALUES (?, ?, ?, ?)"
-                );
-                $stmt->bind_param("ssss", $pending['first'], $pending['last'], $pending['email'], $pending['password_hash']);
+                //check if email belongs to unregistered admin acc
+                $stmt = $conn->prepare("SELECT admin_id FROM admin WHERE email = ? AND password IS NULL");
+                $stmt->bind_param("s", $pending['email']);
                 $stmt->execute();
+                $admin = $stmt->get_result();
+
+                if ($admin->num_rows > 0) {
+                    //ADMIN ACC, only sets the password
+                    $stmt = $conn->prepare("UPDATE admin SET password = ? WHERE email = ?");
+                    $stmt->bind_param("ss", $pending['password_hash'], $pending['email']);
+                    $stmt->execute();
+                } else {
+                    //NOT AN ADMIN, creates regular user acc
+                    $stmt = $conn->prepare("INSERT INTO regular_user (first_name, last_name, email, password) VALUES (?, ?, ?, ?)");
+                    $stmt->bind_param("ssss", $pending['first'], $pending['last'], $pending['email'], $pending['password_hash']);
+                    $stmt->execute();
+                }
 
                 unset($_SESSION['reg_pending']);
                 header("Location: index.php?registered=1");
