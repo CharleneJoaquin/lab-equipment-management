@@ -9,15 +9,15 @@ if ($category === '') {
     $category = 'All';
 }
 
-$locations = ['Chemistry lab', 'KA basement'];                       // must match your ENUM exactly
-$statuses  = ['Available', 'All borrowed', 'Maintenance', 'Unavailable'];
+$locations = ['Chemistry lab', 'KA basement'];
+$statuses = ['Available', 'All borrowed', 'Maintenance', 'Unavailable'];
 
 //read filters
-$id       = trim($_GET['id'] ?? '');
-$name     = trim($_GET['name'] ?? '');
+$id = trim($_GET['id'] ?? '');
+$name = trim($_GET['name'] ?? '');
 $location = $_GET['location'] ?? 'All';
 $category = $_GET['category'] ?? 'All';
-$status   = $_GET['status'] ?? 'All';
+$status = $_GET['status'] ?? 'All';
 
 if ($location !== 'All' && !in_array($location, $locations, true)) {
     $location = 'All';
@@ -32,9 +32,7 @@ if ($category === '') {
 $id_value = filter_var($id, FILTER_VALIDATE_INT);
 
 // build query
-$sql = "SELECT *
-        FROM item_availability
-        WHERE is_archived = FALSE";
+$sql = "SELECT * FROM item_availability WHERE is_archived = FALSE";
 $types  = "";
 $params = [];
 
@@ -87,6 +85,16 @@ $units = [];
 foreach ($conn->query("SELECT * FROM serialized_unit ORDER BY serial_number")->fetch_all(MYSQLI_ASSOC) as $unit) {
     $units[$unit['item_id']][] = $unit;
 }
+
+//error and succes messages
+$errors = ['invalid' => "Error. Please fill in all fields, and use 0 or more for quantity.",
+    'quantity' => "Error. The total cannot be less than borrowed, under maintenance and retired units.",
+    'borrowed' => "Error. Equipment is currently reserved or borrowed.",
+    'failed' => "Error. Name or serial number may already be in use.",];
+
+$successes = ['added' => "Equipment added.", 'edited' => "Changes saved.", 'archived' => "Equipment archived."];
+$error = $errors[$_GET['error'] ?? ''] ?? '';
+$success = $successes[$_GET['success'] ?? ''] ?? '';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -155,6 +163,9 @@ foreach ($conn->query("SELECT * FROM serialized_unit ORDER BY serial_number")->f
                 <!-- opens the add equipment pop-up -->
                 <button type="button" class="button" id="add-equipment-toggle" onclick="openEquipmentDialog()">+ Add equipment</button>
             </div>
+
+            <?php if ($error): ?><p class="form-error" role="alert"><?= $error ?></p><?php endif; ?>
+            <?php if ($success): ?><p class="form-success" role="status"><?= $success ?></p><?php endif; ?>
  
             <form class="filters" method="get">
                 <div>
@@ -293,7 +304,10 @@ foreach ($conn->query("SELECT * FROM serialized_unit ORDER BY serial_number")->f
             const units = item ? item.units : [];
             fields.unit_id.innerHTML = '';
             units.forEach(unit => fields.unit_id.add(new Option(unit.serial_number + ' (' + unit.item_status + ')', unit.unit_id)));
-            fields.unit_id.onchange = () => fillUnit(units[fields.unit_id.selectedIndex]);
+            //option to add new serialized unit
+            const newUnit = {serial_number: '', item_status: 'Available', unit_condition: ''};
+            if (units.length) fields.unit_id.add(new Option('+ Add new unit', 'new'));
+            fields.unit_id.onchange = () => fillUnit(units[fields.unit_id.selectedIndex] || newUnit);
             document.getElementById('unit_picker').hidden = units.length === 0;
 
             function fillUnit(unit) {
