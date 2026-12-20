@@ -185,10 +185,24 @@ if (isset($_POST['action'], $_POST['request_id'])) {
                         if ($action === 'approve') {
                             $transactionStarted = false;
                             try {
+                                $reqStmt = $conn->prepare("SELECT r.item_id, r.quantity, t.date, t.start_time, t.end_time FROM request r JOIN timeslot t ON t.timeslot_id = r.timeslot_id WHERE r.request_id = ?");
+                                $reqStmt->bind_param('i', $requestId);
+                                $reqStmt->execute();
+                                $req = $reqStmt->get_result()->fetch_assoc();
+
                                 $conn->begin_transaction();
                                 $transactionStarted = true;
 
-                                if ($insertStmt->execute()) {
+                                //locking (while one admin is in the process of approving)
+                                //prevents 2 diff admins from approving the same LAST item at the same time (data integrity)
+                                $conn->query("SELECT item_id FROM item WHERE item_id = {$req['item_id']} FOR UPDATE");
+
+                                //check if enough items are there before approving
+                                $available = slot_availability($conn, $req['date'], $req['start_time'], $req['end_time'], $req['item_id'])[$req['item_id']] ?? 0;
+
+                                if ($available < $req['quantity']) {
+                                    $actionError = "Can't approve: {$req['quantity']} requested but only $available available for that time.";
+                                } elseif ($insertStmt->execute()) {
                                     cancel_pending_requests_unavailable_after_approval($conn, $requestId);
                                     $conn->commit();
                                     $transactionStarted = false;
@@ -198,7 +212,7 @@ if (isset($_POST['action'], $_POST['request_id'])) {
 
                                 $conn->rollback();
                                 $transactionStarted = false;
-                                $actionError = 'Could not save the request status update: ' . $insertStmt->error;
+                                $actionError ??= 'Could not save the request status update: ' . $insertStmt->error;
                             } catch (mysqli_sql_exception | UnexpectedValueException $e) {
                                 if ($transactionStarted) {
                                     $conn->rollback();
