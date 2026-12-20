@@ -27,6 +27,17 @@ An lab equipment reservation and inventory tracking system built for UP Baguio u
 - pending requests are cancelled if another approval uses the remaining items for that time frame
 - daily backups at 2am are included for the database
 
+## DATABASE
+- availability is checked when a request is submitted and again when admin approves it
+- item rows are locked during submission and approval, this prevents 2 admins from approving the last item at the same time
+- borrowed and available counts are computed using views instead of being stored
+- item's total quantity cannot be edited to less than the sum of its borrowed, under maintenance, and retired units
+- items with units currently borrowed or reserved cannot be archived
+- archived items are hidden from the catalog but are not permanently deleted from the database
+- suspended users cannot submit requests or have existing requests approved or checkout out by admin
+- user input is passed through prepared statements to prevent SQL injection
+- passwords are stored as hashes
+
 ## BUILT USING
 - PHP and MySQL/MariaDB
 - HTML, CSS, and Javascript
