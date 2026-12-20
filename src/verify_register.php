@@ -81,30 +81,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LENDS - Verify your email</title>
     <link rel="stylesheet" href="css/style.css">
-    <style>
-        .otp-card { max-width: 380px; margin: 80px auto; padding: 28px; background: #fff; border: 1px solid #ccc; border-radius: 16px; text-align: center; }
-        .otp-card h2 { color: #7b0000; margin-top: 0; }
-        .otp-card input[name="code"] { width: 100%; box-sizing: border-box; height: 48px; margin: 14px 0; font-size: 24px; letter-spacing: 8px; text-align: center; border: 1px solid #aaa; border-radius: 8px; }
-        .otp-card .button { width: 100%; box-sizing: border-box; }
-        .otp-card .links { margin-top: 14px; display: flex; justify-content: space-between; font-size: 13px; }
-        .otp-card .links button { background: none; border: 0; padding: 0; color: #1a0dab; cursor: pointer; font: inherit; }
-        .otp-card .links a { color: #555; }
-        .otp-error { color: #b00020; }
-        .otp-info { color: #2e7d32; }
-    </style>
+    <link rel="stylesheet" href="css/log-in-register.css">
 </head>
-<body>
+<body class="log-in-register-page">
     <div class="otp-card">
         <h2>Verify your email</h2>
 
         <?php if ($ended): ?>
-            <p class="otp-error"><?= htmlspecialchars($ended) ?></p>
+            <p class="form-error" role="alert"><?= htmlspecialchars($ended) ?></p>
             <a href="register.php" class="button">Back to register</a>
         <?php else: ?>
             <p>We sent a 6-digit code to <strong><?= htmlspecialchars(mask_email($pending['email'])) ?></strong>.</p>
 
-            <?php if ($error): ?><p class="otp-error"><?= htmlspecialchars($error) ?></p><?php endif; ?>
-            <?php if ($info): ?><p class="otp-info"><?= htmlspecialchars($info) ?></p><?php endif; ?>
+            <?php if ($error): ?><p class="form-error" role="alert"><?= htmlspecialchars($error) ?></p><?php endif; ?>
+            <?php if ($info): ?><p class="form-success" role="status"><?= htmlspecialchars($info) ?></p><?php endif; ?>
 
             <form method="post">
                 <input type="text" name="code" inputmode="numeric" pattern="\d{6}" maxlength="6"

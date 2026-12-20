@@ -37,6 +37,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     // stops someone from using the form to send lots of emails
     if (time() - ($_SESSION['reg_last_start'] ?? 0) < 30) {
+        //send user to otp input page incase submit button is accidentally double clicked
+        if (($_SESSION['reg_pending']['email'] ?? '') === $email) {
+            header("Location: verify_register.php");
+            exit();
+        }
         $errors[] = "Please wait a few seconds before trying again.";
     }
 
