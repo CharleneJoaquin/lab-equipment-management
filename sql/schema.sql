@@ -30,7 +30,10 @@ CREATE TABLE item (
   under_maintenance_count INT NOT NULL DEFAULT 0,
   retired_count INT NOT NULL DEFAULT 0,
   is_archived BOOLEAN NOT NULL DEFAULT FALSE,
-  PRIMARY KEY (item_id)
+  PRIMARY KEY (item_id),
+  CHECK (under_maintenance_count >= 0),
+  CHECK (retired_count >= 0),
+  CHECK (total_quantity >= under_maintenance_count + retired_count)
 );
 
 CREATE TABLE timeslot (
